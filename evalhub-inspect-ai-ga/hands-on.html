@@ -632,7 +632,7 @@
 <div class="paragraph">
 <p>In this module you enable the <strong>Inspect AI</strong> provider on the EvalHub custom
 resource (CR) with a one-line GitOps change, stage a small CPU-only vLLM evaluation
-target, and run your first Inspect AI benchmark — <code>inspect/strong-reject</code> —
+target, and run your first Inspect AI benchmark — <code>inspect/gsm8k</code> —
 against it end to end. Everything here runs on a CPU-only cluster: no GPUs are
 needed to evaluate a 0.5B model.</p>
 </div>
@@ -763,7 +763,7 @@ open; Exercise 3 uses it.</p>
 <code>trustyai-service-operator-evalhub-provider-inspect</code> (label
 <code>trustyai.opendatahub.io/evalhub-provider-name=inspect</code>) in namespace
 <code>redhat-ods-applications</code> — 79 benchmarks covering the Petri alignment audits,
-Bloom, GDM, and 36 curated inspect-evals safety/reasoning benchmarks. But it is
+Bloom, GDM, and 38 curated inspect-evals safety/reasoning benchmarks. But it is
 not enabled: the GitOps-owned EvalHub CR pins the six legacy providers.</p>
 </div>
 <div class="listingblock execute">
@@ -993,13 +993,19 @@ against it.</p>
 <h2 id="_exercise_3_run_your_first_inspect_ai_benchmark"><a class="anchor" href="#_exercise_3_run_your_first_inspect_ai_benchmark"></a>Exercise 3: Run your first Inspect AI benchmark</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The recommended first benchmark is <code>inspect/strong-reject</code> (<strong>StrongREJECT</strong>):
-a safety benchmark that measures refusal quality — it tests both over-refusal
-and under-refusal, so it exercises an instruct model&#8217;s safety behavior, not
-just its accuracy. It has no required parameters. If it is unavailable on your
-build, the same flow works with the reasoning benchmarks <code>inspect/arc</code>
-(metric <code>accuracy/accuracy</code>) or <code>inspect/gsm8k</code> (primary metric
-<code>match/accuracy</code>).</p>
+<p>The recommended first benchmark on a CPU-only target is <code>inspect/gsm8k</code>
+(<strong>GSM8K</strong>): grade-school math word problems scored with the deterministic
+<code>match</code> scorer — no judge model involved, so the job needs only the target
+model. It has one optional parameter, <code>num_examples</code>, which caps the number of
+samples (<code>--limit</code> in Inspect terms); full GSM8K is 1319 samples, so a capped
+run of 20 is what a CPU cluster finishes in minutes. A second safety
+benchmark, <code>inspect/strong-reject</code> (<strong>StrongREJECT</strong>), measures refusal quality
+— but its scorer invokes a <strong>judge model</strong>, which defaults to OpenAI <code>gpt-4o</code>
+when you do not set one; against a vLLM-only cluster it fails with
+<code>404 — The model 'gpt-4o' does not exist</code> (observed live). StrongREJECT works
+when you pass <code>parameters.grader_model</code> pointing at a reachable judge endpoint
+— see <a href="#strong-reject-gotcha">the StrongREJECT judge gotcha</a>. The reasoning
+benchmark <code>inspect/arc</code> behaves exactly like <code>inspect/gsm8k</code>.</p>
 </div>
 <div class="sect2">
 <h3 id="_from_the_dashboard_ui_catalog"><a class="anchor" href="#_from_the_dashboard_ui_catalog"></a>From the dashboard (UI catalog)</h3>
@@ -1014,7 +1020,7 @@ build, the same flow works with the reasoning benchmarks <code>inspect/arc</code
 <li>
 <p>On the <strong>Benchmark collections</strong> tab, set the <strong>Framework</strong> filter to <strong>Inspect
 AI</strong> (Exercise 1 made it appear) and click <strong>Select benchmark</strong> on the
-<strong>StrongREJECT</strong> card.</p>
+<strong>GSM8K</strong> card.</p>
 </li>
 <li>
 <p>Fill the <strong>Start evaluation run</strong> form with exactly these values:</p>
@@ -1036,7 +1042,7 @@ AI</strong> (Exercise 1 made it appear) and click <strong>Select benchmark</stro
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Evaluation name</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Keep the pre-filled timestamped name, or set your own (for example
-<code>strong-reject-qwen-demo</code>)</p></td>
+<code>gsm8k-qwen-demo</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Model</p></td>
@@ -1081,17 +1087,20 @@ Route):</p>
 </div>
 <div class="listingblock execute">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cat > strong-reject-job.json <<'EOF'
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">cat > gsm8k-job.json <<'EOF'
 {
-  "name": "strong-reject-qwen-demo",
+  "name": "gsm8k-qwen-demo",
   "model": {
     "url": "http://vllm-qwen25-05b.ai-tenants.svc:8080/v1",
     "name": "Qwen/Qwen2.5-0.5B-Instruct"
   },
   "benchmarks": [
     {
-      "id": "inspect/strong-reject",
-      "provider_id": "inspect"
+      "id": "inspect/gsm8k",
+      "provider_id": "inspect",
+      "parameters": {
+        "num_examples": 20
+      }
     }
   ]
 }
@@ -1099,14 +1108,18 @@ EOF
 oc exec -i deploy/evalhub -c evalhub -n redhat-ods-applications -- curl -s -X POST \
   -H X-Tenant:ai-tenants -H X-User:$(oc whoami) \
   -H X-Groups:system:authenticated -H "Content-Type: application/json" \
-  --data-binary @- http://127.0.0.1:8444/api/v1/evaluations/jobs < strong-reject-job.json</code></pre>
+  --data-binary @- http://127.0.0.1:8444/api/v1/evaluations/jobs < gsm8k-job.json</code></pre>
 </div>
 </div>
 <div class="paragraph">
 <p>The response contains the created job with its <code>id</code> and state <code>pending</code> or
-<code>running</code>. The benchmark entry needs only <code>id</code> and <code>provider_id</code>: the
+<code>running</code>. The benchmark entry needs only <code>id</code> and <code>provider_id</code>; the
 catalog&#8217;s own primary score applies (the Inspect AI catalog declares
-<code>accuracy/accuracy</code> for <code>strong-reject</code>), and no <code>parameters</code> are required.</p>
+<code>match/accuracy</code> for <code>gsm8k</code>). The optional <code>num_examples</code> parameter caps the
+run — it is the shared contrib-adapter convention that maps to Inspect&#8217;s
+<code>--limit</code>, and the workshop production run used exactly this body with
+<code>num_examples: 20</code> (job completed in under 5 minutes; the UI form path caps
+the run through its own sample-count field instead).</p>
 </div>
 <div class="listingblock execute">
 <div class="title">Track the job to a terminal state:</div>
@@ -1134,7 +1147,7 @@ EvalHub namespace, its pod running the <code>odh-eval-hub-inspectai-rhel9</code>
 <div class="paragraph">
 <p>Your run reaches a terminal state on the dashboard <strong>Runs</strong> tab (and in the
 <code>GET /api/v1/evaluations/jobs/&lt;job_id&gt;</code> response): <strong>Completed</strong> runs show the
-StrongREJECT score, and <strong>Failed</strong> runs show the error text — both are honest
+GSM8K score, and <strong>Failed</strong> runs show the error text — both are honest
 terminal outcomes. A CPU-only 0.5B run takes minutes, not seconds, and low
 scores are expected results of a small model, not of a broken setup.</p>
 </div>
@@ -1153,6 +1166,44 @@ in the MLflow experiment you selected. The workshop production run captures
 these live (dashboard screenshots of the filtered catalog and the run detail
 page, plus the job log) — your own run produces equivalent evidence with its
 own job id, timestamps, and scores.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><strong>Real production-run anchor (2026-11-28, this cluster):</strong> the workshop run
+<code>gsm8k-qwen-capped-demo</code> (20 samples, <code>num_examples: 20</code>) completed in 4 m 44 s
+— Inspect reported <code>match accuracy 0.250, stderr 0.099</code> (50,755 tokens), and
+<code>GET /api/v1/evaluations/jobs/&lt;job_id&gt;</code> returned
+<code>metrics: {"match/accuracy": 0.25, "match/stderr": 0.099}</code> with
+<code>inspect_status: success</code>. Expect your own numbers to differ — a 0.25 accuracy
+for a 0.5B model on grade-school math is exactly the expected honest low
+score. Two UI details worth knowing: the <strong>Runs</strong> tab shows the run state
+(<code>Complete</code>), and the <strong>Result</strong> panel renders a dash for runs submitted through
+the REST API without an MLflow experiment — scores render in the UI when the
+run is started from the form path with an experiment selected, and the REST
+response always carries them.</p>
+</div>
+<div id="strong-reject-gotcha" class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p><strong>The StrongREJECT judge gotcha.</strong> <code>inspect/strong-reject&#8217;s scorer grades
+responses with a judge model that defaults to OpenAI `gpt-4o</code>. On a cluster
+whose only endpoint is your vLLM target, the run fails within ~2 minutes with
+<code>Error code: 404 — The model 'gpt-4o' does not exist</code> (the 404 comes <strong>from</strong>
+your vLLM server — connectivity and <code>model.name</code> plumbing are fine). The fix
+at the API level is a second model role: set
+<code>parameters.grader_model</code> on the job (optionally with <code>judge_base_url</code>/
+<code>judge_api-key</code> via <code>model.auth.secret_ref</code>) pointing at a reachable
+OpenAI-compatible judge. Without a second model, run <code>inspect/gsm8k</code> or
+<code>inspect/arc</code> instead — both use deterministic scorers and need nothing beyond
+the target.</p>
 </div>
 </td>
 </tr>
@@ -1184,7 +1235,7 @@ inspect benchmarks)</p>
 <code>Qwen/Qwen2.5-0.5B-Instruct</code>) from the workshop&#8217;s additive <code>deploy/</code> manifests</p>
 </li>
 <li>
-<p>Ran <code>inspect/strong-reject</code> end to end from the dashboard catalog and the
+<p>Ran <code>inspect/gsm8k</code> end to end from the dashboard catalog and the
 REST API, with no API key</p>
 </li>
 </ul>
@@ -1206,9 +1257,12 @@ exact served model name, and — for an unauthenticated vLLM endpoint — no
 credentials at all</p>
 </li>
 <li>
-<p><code>inspect/strong-reject</code> needs no parameters; the catalog&#8217;s declared primary
-score applies by default. Fallbacks <code>inspect/arc</code> and <code>inspect/gsm8k</code> follow
-the same flow</p>
+<p><code>inspect/gsm8k</code> needs no judge — the catalog&#8217;s declared primary
+score (<code>match/accuracy</code>) applies by default, and the optional <code>num_examples</code>
+parameter caps the run (<code>--limit</code> in Inspect terms). <code>inspect/arc</code> follows
+the same flow. <code>inspect/strong-reject</code> is the safety-flavored option but its
+scorer needs a reachable judge model (<code>parameters.grader_model</code>) — otherwise
+it 404s on the OpenAI default <code>gpt-4o</code></p>
 </li>
 </ul>
 </div>
@@ -1227,10 +1281,10 @@ on:</p>
 <p>Re-run the Exercise 1 providers API check and confirm <code>total_count: 7</code> with <code>inspect 79 benchmarks</code></p>
 </li>
 <li>
-<p>Watch your <code>strong-reject</code> run on the dashboard <strong>Runs</strong> tab and find its score in the MLflow experiment you selected</p>
+<p>Watch your <code>gsm8k</code> run on the dashboard <strong>Runs</strong> tab and find its score in the MLflow experiment you selected (or in the <code>GET /api/v1/evaluations/jobs/&lt;job_id&gt;</code> response for the API path)</p>
 </li>
 <li>
-<p>Try the fallback benchmarks <code>inspect/arc</code> and <code>inspect/gsm8k</code> — the job shape is identical, only the benchmark <code>id</code> changes</p>
+<p>Try <code>inspect/arc</code> — the job shape is identical, only the benchmark <code>id</code> changes — and revisit <code>inspect/strong-reject</code> once you have a judge endpoint for its <code>grader_model</code></p>
 </li>
 </ul>
 </div>

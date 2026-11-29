@@ -767,7 +767,8 @@ should be an explicit, allow-listed destination.
 <div class="paragraph">
 <p>OpenShell keeps track of agent instances as <strong>OpenShell-managed Sandbox custom
 resources (CRs)</strong>, backed by the Agent Sandbox operator (the <code>sandboxes.agents.x-k8s.io</code>
-API). A related Developer Preview feature surfaces these in the dashboard: the
+API). A related console surface, labeled <strong>Dev Preview</strong> in the current dashboard,
+surfaces these: the
 <strong>Agents → Deployments</strong> view lists running agent deployments per namespace, with the
 name and status of each deployed agent instance. Both surfaces only exist where the
 Agent Sandbox operator is installed, so this exercise starts by checking what your
@@ -862,10 +863,10 @@ the dashboard&#8217;s empty list.</p>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>Because the dashboard view, the Sandbox CRD, and the OpenShell CRs come from
-Developer Preview features, the exact console location and resource names may change
-between releases — as the move from the (404ing) Gen AI studio Agent ops page to the
-Agents → Deployments tab shows.</p>
+<p>Because OpenShell is a Technology Preview and the dashboard view, the Sandbox CRD,
+and the OpenShell CRs ship with preview-era components, the exact console location
+and resource names may change between releases — as the move from the (404ing) Gen
+AI studio Agent ops page to the Agents → Deployments tab shows.</p>
 </div>
 </td>
 </tr>

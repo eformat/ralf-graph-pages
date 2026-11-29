@@ -820,7 +820,9 @@ Confirm the backing components before you run a scan.</p>
 </li>
 <li>
 <p>Check that the EvalHub pod is running. This workshop assumes your facilitator
-deployed EvalHub in the <code>abc123-evalhub</code> namespace:</p>
+deployed EvalHub in the <code>abc123-evalhub</code> namespace (if your facilitator
+deployed it in a different namespace, use that namespace in the following
+commands):</p>
 <div class="listingblock execute">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get pods -l app=eval-hub -n abc123-evalhub</code></pre>

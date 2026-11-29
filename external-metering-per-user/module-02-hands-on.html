@@ -1094,14 +1094,20 @@ through the proxy can only ever return your own records.</p>
 <li>
 <p>Query per-user usage through the route. The Loki API path through the
 gateway is <code>/api/logs/v1/application/loki/api/v1/query_range</code>, you
-authenticate with your own OpenShift token, and the query groups records by
-<code>user_id</code> so the result is one series per user:</p>
+authenticate with your own OpenShift token, and the query asks for <strong>your</strong>
+usage records. One selector rule matters here: the usage attributes
+(<code>user_id</code>, <code>tokens_total</code>, <code>model</code>, &#8230;&#8203;) ride on each record as Loki
+<strong>structured metadata</strong>, not as indexed labels — <code>/loki/api/v1/labels</code> on this
+store lists only <code>log_type</code> and <code>probe</code>. So the stream selector uses the one
+indexed label that carries MaaS usage records, and the per-user scoping is a
+pipeline filter stage — the same stage shape the tenancy proxy injects:</p>
 <div class="listingblock execute">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ROUTE=$(oc get route data-science-usage-logs -n redhat-ods-monitoring \
   -o jsonpath='{.spec.host}')
 curl -sS -H "Authorization: Bearer $(oc whoami -t)" \
-  "https://$ROUTE/api/logs/v1/application/loki/api/v1/query_range?query=sum%20by%20(user_id)%20(count_over_time(%7Bservice_name%3D%22models-as-a-service%22%7D%5B24h%5D))"</code></pre>
+  --get "https://$ROUTE/api/logs/v1/application/loki/api/v1/query_range" \
+  --data-urlencode 'query={log_type="application"} | user_id="<your-username>"'</code></pre>
 </div>
 </div>
 </li>
@@ -1111,14 +1117,28 @@ curl -sS -H "Authorization: Bearer $(oc whoami -t)" \
 </ul>
 </div>
 <div class="paragraph">
-<p>Expect a successful Loki matrix response, one series per <code>user_id</code>:</p>
+<p>Expect one stream per usage record of yours. The log line is the gateway
+status and path; every usage attribute arrives as record metadata:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>{"status":"success","data":{"resultType":"matrix","result":[
-  {"metric":{"user_id":"user1"},"values":[[1732740000,"42"]]}
-],...}}</pre>
+<pre>{"status":"success","data":{"resultType":"streams","result":[{
+  "stream":{"log_type":"application","user_id":"user1",
+    "model":"maas-llmd-demo","response_type":"hit","response_code":"200",
+    "tokens_prompt":"36","tokens_completion":"10","tokens_total":"46",
+    "service_name":"models-as-a-service",
+    "cluster_name":"...gateway...openshift-ingress"},
+  "values":[["1795845254000000000",
+    "200 /abc123-user1/maas-llmd-demo/v1/chat/completions"]]
+}]}}</pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Calls authenticated only with your login token show <code>-</code> in
+<code>organization_id</code>, <code>cost_center</code>, <code>subscription</code>, and <code>key_name</code>; calls made
+with an API key carry that key&#8217;s billing attribution there. Failed calls are
+logged too, with <code>response_type="error"</code>, the HTTP status in
+<code>response_code</code>, and <code>tokens_total="0"</code>.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -1129,10 +1149,14 @@ curl -sS -H "Authorization: Bearer $(oc whoami -t)" \
 <td class="content">
 Pipeline-restored state required — the query path above is live and
 returns <code>status: success</code> on this cluster today, but <code>result</code> is empty until
-records land: the exporter endpoint of Exercise 2 must resolve and a MaaS
-inference call must have been made first. On a cluster where the
-<code>usage-gateway-http</code> alias is staged, generate a call against a MaaS model and
-re-run the query to see one series per <code>user_id</code>.
+the LokiStack gateway serves stored records: usage records <strong>are</strong> flowing into
+the store (Exercise 2), and the same query run directly against the store&#8217;s
+query frontend with the <code>application</code> tenant scope returns real records — on
+the reference cluster it returns three records for the workshop user with
+<code>tokens_total</code> of 46, 46, and 47 from three inference calls. The route-level
+read path is restored by your facilitator through the workshop&#8217;s in-tree
+manifests. Either way, generate a MaaS inference call (Module 01) before
+querying so your own records exist.
 </td>
 </tr>
 </table>
@@ -1149,7 +1173,8 @@ organization:</p>
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ROUTE=$(oc get route data-science-usage-logs -n redhat-ods-monitoring \
   -o jsonpath='{.spec.host}')
 curl -sS -H "Authorization: Bearer $(oc whoami -t)" \
-  "https://$ROUTE/api/logs/v1/application/loki/api/v1/query_range?query=sum%20by%20(user_id%2Corganization_id%2Ccost_center)%20(sum_over_time(%7Bservice_name%3D%22models-as-a-service%22%2Cresponse_type%3D%22hit%22%7D%20%7C%20unwrap%20tokens_total%20%5B24h%5D))"</code></pre>
+  --get "https://$ROUTE/api/logs/v1/application/loki/api/v1/query_range" \
+  --data-urlencode 'query=sum by (user_id,organization_id,cost_center) (sum_over_time({log_type="application"} | response_type="hit" | unwrap tokens_total [24h]))'</code></pre>
 </div>
 </div>
 </li>
@@ -1157,7 +1182,22 @@ curl -sS -H "Authorization: Bearer $(oc whoami -t)" \
 </div>
 <div class="paragraph">
 <p>Expect one result series per user with their accumulated <code>tokens_total</code>, and
-the <code>organization_id</code> and <code>cost_center</code> labels cost attribution groups on.</p>
+the <code>organization_id</code> and <code>cost_center</code> labels cost attribution groups on:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>{"status":"success","data":{"resultType":"matrix","result":[
+  {"metric":{"user_id":"user1","organization_id":"-","cost_center":"-"},
+   "values":[["1795848208","139"]]}
+],...}}</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>| unwrap tokens_total</code> stage is what makes the aggregation possible at
+all: structured metadata reaches metric queries only through an unwrap stage,
+so <code>count by (user_id) (count_over_time(&#8230;&#8203;))</code> cannot group on <code>user_id</code> on
+this store — per-user <strong>token consumption</strong> is the quantity the pipeline answers
+with.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -1169,8 +1209,8 @@ navigate to <strong>Observe &amp; monitor</strong> → <strong>Metrics</strong>;
 <li>
 <p><strong>dashboard-4-maas-usage-logs-admin</strong> — the administrator view, backed by the
 <code>usage-logs-all</code> datasource. Its <strong>Token consumption chart</strong> and <strong>Usage
-breakdown</strong> table run exactly the <code>sum_over_time(&#8230;&#8203; | unwrap tokens_total)</code>
-pattern above, grouped by <code>user_id</code>, <code>model</code>, <code>subscription</code>,
+breakdown</strong> table aggregate the same <code>tokens_total</code> field of the same usage
+records you queried above, grouped by <code>user_id</code>, <code>model</code>, <code>subscription</code>,
 <code>organization_id</code>, and <code>cost_center</code>.</p>
 </li>
 <li>
@@ -1190,6 +1230,55 @@ subscription, and <code>limitador_namespace</code> — it is not a token total.<
 </div>
 </li>
 </ol>
+</div>
+<div class="paragraph">
+<p>The screenshots below show the Metrics page and the three usage dashboards on
+the workshop cluster:</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="_images/maas-usage-metrics-tabs.png" alt="The Observability metrics page under Observe &amp; monitor renders the Perses dashboards as tabs — Usage (legacy) for the Limitador request-count dashboard" width="Usage for the administrator token-consumption view" height="and My Usage for the user-scoped view">
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="_images/maas-dashboard-4-usage-logs-admin.png" alt="dashboard-4-maas-usage-logs-admin" width="the administrator usage view backed by the usage-logs-all datasource" height="with the Total tokens">
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="_images/maas-dashboard-5-my-usage.png" alt="dashboard-5-maas-usage-logs" width="the user-scoped My Usage view backed by the usage-logs-multi-tenancy datasource" height="whose queries the tenancy proxy scopes to the signed-in user">
+</div>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="_images/maas-dashboard-3-usage-admin.png" alt="dashboard-3-maas-usage-admin" width="the Limitador request-count dashboard (authorized_calls_total" height="authorized_hits_total">
+</div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Capture state on the reference cluster — the tab structure and panel
+layout render exactly as shown. The write path <strong>is</strong> restored: the
+<code>usage-gateway-http</code> endpoint of Exercise 2 is staged through the workshop&#8217;s
+in-tree activation manifests, and usage records are flowing and queryable at
+the store. Two read-path gaps remain on the panels: the LokiStack gateway&#8217;s
+serving configuration is still being regenerated by its operator, and the
+dashboard panel queries stream-select on usage attributes as if they were
+indexed labels — they need the indexed-selector form this exercise teaches.
+Until your facilitator lands both fixes <code>dashboard-4</code> reports zero values,
+<code>dashboard-5</code> surfaces the gateway&#8217;s <code>401 Unauthorized</code> proxy response on
+every panel, and <code>dashboard-3</code> reports a missing Prometheus datasource in the
+applications namespace. The fixes land through the workshop&#8217;s in-tree
+manifests and the dashboards' owning controller — the dashboards themselves
+need no configuration from you.
+</td>
+</tr>
+</table>
 </div>
 <div class="admonitionblock note">
 <table>

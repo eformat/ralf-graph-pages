@@ -1039,7 +1039,7 @@ response before it is returned.</p>
 <p>This exercise requires a model deployed on the model-serving platform whose
 predictor URL ends in <code>/v1</code>, for example
 <code><a href="https://phi3predictor.model-namespace.svc.cluster.local:8443/v1" class="bare">https://phi3predictor.model-namespace.svc.cluster.local:8443/v1</a></code>. The
-exercises use the <code>granite-asset-demo</code> model served at <code><a href="http://granite-asset-demo-predictor:8080/v1" class="bare">http://granite-asset-demo-predictor:8080/v1</a></code> —
+exercises use the <code>granite-asset-demo</code> model served at <code><a href="http://granite-asset-demo-predictor:80/v1" class="bare">http://granite-asset-demo-predictor:80/v1</a></code> —
 substitute your deployed model&#8217;s predictor URL and name if different.</p>
 </div>
 </td>
@@ -1109,7 +1109,7 @@ data:
     - type: main
       engine: openai
       parameters:
-        base_url: "http://granite-asset-demo-predictor:8080/v1"
+        base_url: "http://granite-asset-demo-predictor:80/v1"
         model_name: "granite-asset-demo"
     rails:
       config:

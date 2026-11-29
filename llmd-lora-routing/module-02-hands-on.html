@@ -686,7 +686,7 @@ The request metrics carry the labels you need to see adapter-aware routing:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>llm_d_epp_request_ttft_seconds</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>model_name</code>, <code>target_model_name</code>, <code>fairness_id</code>, <code>priority</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Time-to-first-token distribution; requests served by adapter-loaded pods should show lower TTFT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time-to-first-token (TTFT) distribution; requests served by adapter-loaded pods should show lower TTFT</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>llm_d_epp_request_duration_seconds</code></p></td>
@@ -760,9 +760,9 @@ several other model deployments in the project sit <code>Failed</code> with
 <code>RouterReady</code>, <code>SchedulerWorkloadReady</code>, and <code>MainWorkloadReady</code> — alongside
 <code>HTTPRoutesReady</code>, <code>InferencePoolReady</code>, and <code>WorkloadsReady</code>, all <code>True</code>.
 The top-level <code>Ready</code> condition can read <code>Unknown</code> while platform validation
-settles (the live cluster reads <code>Ready=Unknown</code>, reason
-<code>ValidationUnavailable</code>, even though the serving path works — module 01
-verified the API). The workload conditions are the signal to watch.</p>
+settles (observed live on this cluster during a 2026-11-27 control-plane
+validation wobble; serving verified via API throughout; the cluster now reads
+<code>Ready=True</code>). The workload conditions are the signal to watch.</p>
 </div>
 </li>
 <li>
@@ -771,7 +771,7 @@ entries name the <code>LLMInferenceServiceConfig</code> presets the service expa
 into:</p>
 <div class="listingblock execute">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get llminferenceservice maas-llmd-demo -n abc123-user1 -o yaml | grep -A 4 baseRefs</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get llminferenceservice maas-llmd-demo -n abc123-user1 -o yaml | grep -m 1 -A 2 '^spec:'</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -786,8 +786,10 @@ the CPU workload template from the platform preset list you saw in module 01:</p
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>model</code> section of the same output shows where the weights come from:
-this deployment references a ModelCar OCI URI directly
+<p>The <code>model</code> section of the same resource (visible in the full <code>-o yaml</code>
+output) shows where the weights come from: this deployment references the
+model weights directly through a ModelCar Open Container Initiative (OCI)
+uniform resource identifier (URI)
 (<code>oci://quay.io/redhat-ai-services/modelcar-catalog:qwen2.5-0.5b-instruct</code>).</p>
 </div>
 </li>
@@ -859,7 +861,8 @@ header match. A service pins its own value with the annotation
 reaches every LoRA service on its next reconcile. The documentation also
 names the practical ceilings: Envoy binds at the 4096-character header value
 limit (roughly 70 adapters), Istio allows a 32768 program size, and a
-rejected pattern surfaces as an xDS NACK in the gateway controller&#8217;s logs —
+rejected pattern surfaces as an xDS (eXtensible Discovery Service) NACK
+(negative acknowledgment) in the gateway controller&#8217;s logs —
 not on the HTTPRoute.</p>
 </div>
 </li>
@@ -958,7 +961,8 @@ faster.</p>
 <li>
 <p>Send the same conversational request several times so the base model warms
 up on a pod. Copy the <strong>Inference endpoint</strong> URL from your model details page,
-then send the request. The workshop&#8217;s MaaS gateway enforces Kuadrant
+then send the request. The workshop&#8217;s MaaS (Model as a Service) gateway
+enforces Kuadrant
 authentication, so every request must carry a Bearer token — paste your
 gateway API key into the <code>TOKEN</code> placeholder below; unauthenticated requests
 are rejected with HTTP 401 before they reach the model. The <strong>Make
@@ -1023,11 +1027,15 @@ routing and still complete, so no requests fail purely because of routing.</p>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>vLLM parameters on the <code>LLMInferenceService</code> shape warm-up behavior the same
-way they shape adapter cold-load latency: <code>--gpu-memory-utilization</code> controls
-GPU memory available for caches (0.6-0.7 for latency-sensitive workloads,
-0.85-0.9 for throughput-optimized workloads). Adjust these only if you need to
-tune the behavior.</p>
+<p>Warm-up cost is set by the preset the service expands into — this workshop&#8217;s
+deployment uses the CPU template <code>v3-6-0-kserve-config-llm-template-cpu</code>, so
+the first requests after a cold start pay the warm-up latency while the model
+and caches load. On GPU deployments operators tune <code>--gpu-memory-utilization</code>
+(0.6-0.7 for latency-sensitive workloads, 0.85-0.9 for throughput-optimized
+workloads) to shape that cache capacity; the CPU preset this workshop deploys
+needs no such adjustment. Leave the serving parameters as deployed — the
+IMPORTANT callout in exercise 2 explains why patching the serving stack is out
+of scope here.</p>
 </div>
 </td>
 </tr>
@@ -1101,9 +1109,18 @@ immediately.</p>
 <div class="paragraph">
 <p><strong>Next steps:</strong></p>
 </div>
-<div class="paragraph">
-<p>Head to the conclusion for the resources that go deeper, including the
-routing configuration and EPP metrics chapters of the llm-d documentation.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Re-run the exercise 2 verifications and compare the workload conditions and route matches against the expected outputs</p>
+</li>
+<li>
+<p>Send a few more authenticated requests and watch the <code>kserve_llm_d_epp_</code> series respond in <strong>Observe &gt; Metrics</strong></p>
+</li>
+<li>
+<p>Head to the conclusion for the resources that go deeper, including the routing configuration and EPP metrics chapters of the llm-d documentation</p>
+</li>
+</ul>
 </div>
 </div>
 </div>

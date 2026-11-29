@@ -660,7 +660,7 @@ unified <code>TrainJob</code> API backed by pre-built <code>ClusterTrainingRunti
 infrastructure templates. RHOAI ships a <code>training-hub</code> runtime that includes
 built-in fine-tuning algorithms — <strong>Orthogonal Subspace Fine-Tuning (OSFT)</strong> and
 <strong>Supervised Fine-Tuning (SFT)</strong> — and a CUDA-specific variant
-(<code>training-hub-th05-cuda128-torch29-py312</code>, PyTorch 2.9 with CUDA 12.8 and
+(<code>training-hub-th09-cuda130-torch211-py312</code>, PyTorch 2.11 with CUDA 13.0 and
 Python 3.12).</p>
 </div>
 <div class="paragraph">
@@ -682,12 +682,23 @@ available.</p>
 <div class="listingblock">
 <div class="title">Example output</div>
 <div class="content">
-<pre>NAME                                          AGE
-torch-distributed                             5m
-torch-distributed-rocm                        5m
-torch-distributed-cuda128-torch29-py312       5m
-training-hub                                  5m
-training-hub-th05-cuda128-torch29-py312       5m</pre>
+<pre>NAME                                       AGE
+openmpi-cpu                                5d1h
+openmpi-cuda                               5d1h
+speculator-model-opt-cuda                  6d9h
+torch-distributed                          6d9h
+torch-distributed-cpu                      6d9h
+torch-distributed-cpu-torch211-py312       6d9h
+torch-distributed-cuda130-torch211-py312   6d9h
+torch-distributed-rocm                     6d9h
+torch-distributed-rocm714-torch211-py312   6d9h
+training-hub                               6d9h
+training-hub-cpu                           6d9h
+training-hub-rocm                          6d9h
+training-hub-th09-cpu-torch211-py312       6d9h
+training-hub-th09-cuda130-torch211-py312   6d9h
+training-hub-th09-rocm714-torch211-py312   6d9h
+vllm-extract-cuda                          6d9h</pre>
 </div>
 </div>
 <div class="paragraph">
@@ -778,6 +789,10 @@ what you would run in a notebook cell:</p>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from kubeflow.trainer import TrainerClient
 
+# Inside a workbench notebook this connects to the in-cluster API server.
+# Module 02 shows the full client authentication setup.
+client = TrainerClient()
+
 for runtime in client.list_runtimes():
     print("Found runtime: " + str(runtime))
     if runtime.name == "training-hub":
@@ -793,9 +808,10 @@ for runtime in client.list_runtimes():
 </td>
 <td class="content">
 You do not need to run the SDK cell yet — module 02 walks through the
-client setup from the start. What matters here is that the SDK sees the same
-<code>training-hub</code> runtime that <code>oc get clustertrainingruntime</code> reported, because
-both are views over the same infrastructure.
+client setup from the start (its <code>TrainerClient(backend_cfg)</code> cell is the
+pattern to use outside a workbench). What matters here is that the SDK sees
+the same <code>training-hub</code> runtime that <code>oc get clustertrainingruntime</code> reported,
+because both are views over the same infrastructure.
 </td>
 </tr>
 </table>
@@ -807,7 +823,7 @@ both are views over the same infrastructure.
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-Text-mode training is a <strong>Developer Preview</strong> feature in RHOAI 3.5 and is
+Text-mode training is a <strong>Developer Preview</strong> feature in RHOAI 3.6 and is
 only available through the CLI and SDK workflow described in this workshop;
 model coverage and behavior may change between releases.
 </td>

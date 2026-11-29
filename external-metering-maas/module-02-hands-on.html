@@ -756,12 +756,28 @@ oc get tokenratelimitpolicy -n abc123-user1</code></pre>
 </div>
 <div class="paragraph">
 <p>where <code>abc123-user1</code> is your working project — the namespace where a model you publish
-is deployed. If your facilitator pre-created the demo model in a different namespace,
-substitute the NAMESPACE value from the <code>maasmodelref</code> listing above. Each published
-model should have a <code>TokenRateLimitPolicy</code> carrying its token limits, created by the
-controller. In OpenShift AI 3.6 the controller aggregates authentication into a single
+is deployed. Each published model should have a <code>TokenRateLimitPolicy</code> carrying its token
+limits, created by the controller.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+If your facilitator pre-created the demo model in a different namespace, substitute
+the NAMESPACE value from the <code>maasmodelref</code> listing above.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>In OpenShift AI 3.6 the controller aggregates authentication into a single
 gateway-scoped <code>AuthPolicy</code> (<code>maas-gateway-auth</code>) per gateway rather than one policy per
-model, so the policy list may show the aggregated resource instead of per-model entries.
+model. The aggregated <code>AuthPolicy</code> lives in the gateway&#8217;s own namespace (<code>openshift-ingress</code>),
+not in your project, so <code>oc get authpolicy -n abc123-user1</code> lists the policies in your
+project while <code>oc get authpolicy -n openshift-ingress</code> shows the aggregated gateway policy.
 If these policies are missing, check the MaaS controller logs for errors:</p>
 </div>
 <div class="listingblock execute">
@@ -772,19 +788,33 @@ If these policies are missing, check the MaaS controller logs for errors:</p>
 <div class="sect2">
 <h3 id="_verify"><a class="anchor" href="#_verify"></a>Verify</h3>
 <div class="paragraph">
-<p>Note what you observe against the documented behavior:</p>
+<p>This workshop verifies the metering integration points. The external metering plugins
+are documented here and are not staged in this workshop environment, so you verify the
+foundation they attach to:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Blocked requests when credit is exhausted — the pre-inference credit check blocks the
-next request once credit runs out.</p>
+<p>The <code>TokenRateLimitPolicy</code> for each published model exists in the model&#8217;s project
+namespace and carries its token limits — the quota layer the pre-inference credit
+check builds on.</p>
 </li>
 <li>
-<p>Failed webhook delivery attempts are logged for alerting and recovery, so operators can
-detect a metering endpoint that has stopped accepting events.</p>
+<p>The aggregated gateway <code>AuthPolicy</code> (<code>maas-gateway-auth</code>) is visible in the
+<code>openshift-ingress</code> namespace — the enforcement point the metering plugins run
+alongside.</p>
+</li>
+<li>
+<p>The MaaS controller logs show the quota layer reconciling — the same controller
+that drives the metering plugin chain.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>When the metering plugins are enabled for your gateway, the pre-inference credit check
+blocks the next request once credit runs out, and failed webhook delivery attempts are
+logged for alerting and recovery. That behavior is what to expect once an external
+metering endpoint is staged; it is not observable in this workshop.</p>
 </div>
 <div class="admonitionblock important">
 <table>
@@ -841,9 +871,18 @@ so the numbers you see in your billing system are produced there, not in OpenShi
 <div class="paragraph">
 <p><strong>Next steps:</strong></p>
 </div>
-<div class="paragraph">
-<p>Continue to the conclusion, where you review what you covered and find the product
-documentation for external metering and MaaS governance.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Continue to the conclusion to review what you covered and find the product documentation</p>
+</li>
+<li>
+<p>Explore the gateway policies in <code>openshift-ingress</code> to see the enforcement layer in your own cluster</p>
+</li>
+<li>
+<p>Read the external-metering-per-user workshop to see per-user token usage and cost reporting built on this foundation</p>
+</li>
+</ul>
 </div>
 </div>
 </div>

@@ -778,13 +778,47 @@ Catalog UI visible to developers:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>NAME                                          READY   STATUS    RESTARTS   AGE
-mcp-lifecycle-operator-7d9f8b6c5-xk2mp        1/1     Running   0          2m</pre>
+<pre>NAME                                                         READY   STATUS    RESTARTS   AGE
+mcp-lifecycle-operator-controller-manager-66c657db9d-79dkw   1/1     Running   0          2m</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Confirm that the <code>mcplifecycleoperator</code> component is reported as installed in
-the <code>DataScienceCluster</code> status:</p>
+<p>Confirm that the operator is ready. Query the <code>Ready</code> condition on the
+operator&#8217;s own custom resource — the authoritative readiness check for this
+feature:</p>
+</div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get mcplifecycleoperators default \
+  -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The expected output is <code>True</code>. If the command fails because the resource kind
+does not exist, or the condition comes back empty or <code>False</code>, the operator is
+not enabled yet — re-run the enablement patch above or contact your
+facilitator.</p>
+</div>
+<div class="paragraph">
+<p>Cross-check the readiness condition that the <code>DataScienceCluster</code> itself
+reports for the operator:</p>
+</div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get datasciencecluster default-dsc \
+  -o jsonpath='{.status.conditions[?(@.type=="MCPLifecycleOperatorReady")].status}'</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The expected output is <code>True</code>.</p>
+</div>
+<div class="paragraph">
+<p>For completeness, inspect the <code>installedComponents</code> map of the
+<code>DataScienceCluster</code>, which older RHOAI material suggested checking. On RHOAI
+3.6 builds this map stays empty for the <code>mcplifecycleoperator</code>
+component even when the component is <code>Managed</code> and ready, so an empty output
+here does <strong>not</strong> mean the operator is missing — the condition checks in the
+previous two steps are authoritative:</p>
 </div>
 <div class="listingblock execute">
 <div class="content">
@@ -793,7 +827,9 @@ the <code>DataScienceCluster</code> status:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>The expected output is <code>true</code>. Then confirm the dashboard flag took effect:</p>
+<p>An empty result is the expected output on this build. This is an informational
+step: you run it once to recognize the quirk instead of mistaking it for a
+failure. Then confirm the dashboard flag took effect:</p>
 </div>
 <div class="listingblock execute">
 <div class="content">

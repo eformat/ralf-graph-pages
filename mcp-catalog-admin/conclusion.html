@@ -643,6 +643,39 @@
 </div>
 </div>
 <div class="sect1">
+<h2 id="_observed_on_rhoai_3_6_0"><a class="anchor" href="#_observed_on_rhoai_3_6_0"></a>Observed on RHOAI 3.6.0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The notes below record behavior observed on a live RHOAI 3.6.0 cluster while
+verifying this workshop. Later releases may behave differently:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Edits republish.</strong> Saving an edit to a catalog source does not update its existing
+catalog entry in place — the developer-facing catalog lists the republished entry
+alongside the previous one until the source is removed.</p>
+</li>
+<li>
+<p><strong>Removal is guarded.</strong> The <strong>Delete source</strong> action requires typing the source&#8217;s exact
+name before the delete button enables.</p>
+</li>
+<li>
+<p><strong>Propagation timing.</strong> A newly added source became visible after its validation
+status moved from <code>Starting</code> to <code>Ready</code> (about a minute); an edit republished in
+about ten seconds; after removal, the source&#8217;s servers disappeared from the
+developer catalog within about a minute.</p>
+</li>
+<li>
+<p><strong>Sources stay behind the interface.</strong> A source you add through the dashboard persists
+inside the platform&#8217;s catalog service — it is not a Kubernetes resource you manage
+with <code>oc apply</code>. The dashboard workflow is the supported management path.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_resources"><a class="anchor" href="#_resources"></a>Resources</h2>
 <div class="sectionbody">
 <div class="admonitionblock note">

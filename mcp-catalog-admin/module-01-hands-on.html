@@ -986,6 +986,27 @@ you.</p>
 </li>
 </ol>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Observed on RHOAI 3.6.0: saving an edit to a source republishes its catalog entry
+rather than updating the existing one — the <strong>AI hub</strong> → <strong>MCP servers</strong> page can list
+both the previous and the edited version of a server until you remove the source.
+Removing a source is guarded: the <strong>Delete source</strong> action stays disabled until you
+type the source&#8217;s exact name. In live testing, a newly added source became visible
+after its validation status moved from <code>Starting</code> to <code>Ready</code> (about a minute), an
+edit republished in about ten seconds, and a removed source&#8217;s servers disappeared
+from the developer catalog within about a minute.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 <div class="admonitionblock important">
 <table>
 <tr>

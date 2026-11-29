@@ -959,10 +959,14 @@ above: 36 + 2 + 3 + 38 = 79, counted live from the shipped ConfigMap.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>Where to start: <code>inspect/strong-reject</code> (refusal quality under adversarial
-prompts, scored on plain accuracy) is the cheapest useful first run and is the
-Module 02 walkthrough. <code>inspect/arc</code> and <code>inspect/gsm8k</code> are equally light
-fallbacks. The 36 <code>petri-*</code> audits are the deep end — Module 03 walks one
+<p>Where to start: <code>inspect/gsm8k</code> (grade-school math, scored with the
+deterministic <code>match</code> scorer — no judge model involved) is the cheapest useful
+first run and is the Module 02 walkthrough; cap it with the <code>num_examples</code>
+parameter on a CPU-only cluster. <code>inspect/arc</code> is an equally light
+fallback. <code>inspect/strong-reject</code> (refusal quality under adversarial prompts)
+is the safety-flavored option — its scorer invokes a judge model, so it needs
+a reachable judge endpoint (<code>parameters.grader_model</code>).
+The 36 <code>petri-*</code> audits are the deep end — Module 03 walks one
 end to end.</p>
 </div>
 <div class="sect2">
@@ -970,7 +974,8 @@ end to end.</p>
 <div class="paragraph">
 <p>The ConfigMap declares exactly 79 benchmarks: 36 <code>petri-<strong></code>, 2 <code>bloom-</strong></code>, 3
 <code>gdm-*</code>, and 38 curated inspect-evals tasks. You can name a benchmark in each
-category and state that <code>strong-reject</code> is the recommended first run.</p>
+category and state that <code>gsm8k</code> is the recommended first run on a CPU-only
+cluster.</p>
 </div>
 <div class="paragraph">
 <p>Picking a benchmark is only half the story — the next exercise shows how a
@@ -1127,7 +1132,7 @@ after the sync (7 ConfigMap sources, 7 <code>total_count</code>, <code>inspect 7
 <p>The provider ships as a ConfigMap, so enabling it is a volume change — no image build, no pod rebuild</p>
 </li>
 <li>
-<p>The benchmark catalog spans one-line checks to three-model alignment audits; start with <code>strong-reject</code></p>
+<p>The benchmark catalog spans one-line checks to three-model alignment audits; start with <code>gsm8k</code> (deterministic scorer, no judge)</p>
 </li>
 <li>
 <p>The provider ConfigMap carries no maturity field — GA is established by the release documentation plus the dashboard banner</p>
@@ -1143,7 +1148,7 @@ after the sync (7 ConfigMap sources, 7 <code>total_count</code>, <code>inspect 7
 <div class="paragraph">
 <p>Continue to <a href="hands-on.html" class="xref page">Module 02: Hands-on Exercise</a> to enable the
 provider with the one-line GitOps change, stage a CPU vLLM evaluation target,
-and run <code>inspect/strong-reject</code> end to end. After that:</p>
+and run <code>inspect/gsm8k</code> end to end. After that:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1154,7 +1159,7 @@ and run <code>inspect/strong-reject</code> end to end. After that:</p>
 <p>Browse the dashboard <strong>Evaluations</strong> UI after the Module 02 enablement and filter the <strong>Benchmark collections</strong> tab by the <strong>Inspect AI</strong> framework</p>
 </li>
 <li>
-<p>Compare the light reasoning fallbacks <code>inspect/arc</code> and <code>inspect/gsm8k</code> with <code>strong-reject</code> to pick the right first run for your model</p>
+<p>Compare the light reasoning benchmarks <code>inspect/arc</code> with <code>gsm8k</code>, and weigh the judge-dependent <code>inspect/strong-reject</code>, to pick the right first run for your model</p>
 </li>
 </ul>
 </div>

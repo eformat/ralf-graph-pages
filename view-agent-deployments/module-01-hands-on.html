@@ -634,13 +634,15 @@ resources (CRs) that feed it with the CLI.</p>
 <div class="paragraph">
 <p>Once a playground agent configuration is proven — for example, after saving and
 loading agents as described in the saved agents workshop in this catalog — the
-next question is <strong>what happened to it after deployment</strong>. In RHOAI 3.5, the
-Agent Ops features in Gen AI Studio show a list of running agent deployments
-directly in the dashboard. The list includes agents that were deployed manually
-as OpenShell-managed Sandbox custom resources (CRs), so you do not need to
-switch to the CLI to see which agent instances are up. For each deployed agent
+next question is <strong>what happened to it after deployment</strong>. In RHOAI 3.6, running
+agent deployments surface in the dashboard under <strong>AI hub → Agents</strong> (marked Dev
+Preview) on the <strong>Deployments</strong> tab. The list includes agents that were deployed
+manually as OpenShell-managed Sandbox custom resources (CRs), so you do not need
+to switch to the CLI to see which agent instances are up. For each deployed agent
 instance, the dashboard shows the name and status, scoped to each namespace,
-with filtering capabilities to help you manage your deployed agents.</p>
+with filtering capabilities to help you manage your deployed agents. (The older
+<strong>Gen AI studio → Agent ops</strong> page 404s on the 3.5.1 and 3.6.0 dashboard builds —
+Exercise 2 has the details and the relocated route.)</p>
 </div>
 <div class="paragraph">
 <p><strong>Learning objectives:</strong></p>
@@ -710,10 +712,10 @@ ahead to Exercise 2.</p>
 <td class="content">
 The <code>OdhDashboardConfig</code> custom resource lives in the
 <code>redhat-ods-applications</code> namespace and is created by the OpenShift AI
-operator. The <code>agentOps</code> option enables the Agent Ops features in Gen AI
-Studio — the same mechanism other Developer Preview features use, such as
-<code>agentConfigManagement</code> for saved agents or <code>agentsCatalog</code> for the Agents
-Catalog page.
+operator. The <code>agentOps</code> option enables the Agent Ops features — the running
+agent deployments view under <strong>AI hub → Agents</strong> — the same mechanism other
+Developer Preview features use, such as <code>agentConfigManagement</code> for saved
+agents or <code>agentsCatalog</code> for the Agents Catalog page.
 </td>
 </tr>
 </table>
@@ -789,33 +791,44 @@ feature is a guided window onto deployed agent instances, not an editing tool.</
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>From the OpenShift AI dashboard, click <strong>Gen AI studio → Agent ops</strong> in the
-navigation menu.</p>
+<p>From the OpenShift AI dashboard, open <strong>AI hub → Agents</strong> (marked Dev Preview)
+and select the <strong>Deployments</strong> tab — "View and manage agent deployments across
+your fleet", scoped per namespace. This is where the <code>agentOps</code> flag surfaces
+running agent deployments in RHOAI 3.6.</p>
 </li>
 </ol>
 </div>
-<div class="admonitionblock note">
+<div class="admonitionblock important">
 <table>
 <tr>
 <td class="icon">
-<i class="fa icon-note" title="Note"></i>
+<i class="fa icon-important" title="Important"></i>
 </td>
 <td class="content">
-Because this is a Developer Preview, the exact menu label and location
-within Gen AI Studio can change between releases. If you do not see an Agent
-Ops entry, confirm the flag is set (Exercise 1) and check for a related item
-under <strong>Gen AI studio</strong>.
+The older <strong>Gen AI studio → Agent ops</strong> page does not exist in the
+RHOAI 3.5.1 or 3.6.0 dashboard builds — the route 404s ("We can&#8217;t find that
+page" on 3.5.1; "404 Page not found" on 3.6.0), with no navigation entry even
+when the <code>agentOps</code> flag is set, the agent-ops module is deployed by the
+dashboard operator, and the agent-ops-ui backend is Running. That is a known
+state of this Developer Preview, not a misconfiguration on your side: use the
+relocated <strong>AI hub → Agents → Deployments</strong> tab, and expect preview surfaces to
+move between releases.
 </td>
 </tr>
 </table>
 </div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/02-agent-deployments-populated.png" target="blank"><img src="_images/02-agent-deployments-populated.png" alt="Populated Deployments view in the AI hub — project p2w15-view listing the p2w15-agent-runtime deployment (Framework LangGraph / Sandbox Sandboxed / Status Ready / 1 - 1 of 1) — captured live 2026-11-28 with the Agent Sandbox operator staged additively from this feature&#8217;s deploy/ manifests for the capture window and removed afterwards (teardown to net-zero); on a cluster without the operator — like this workshop cluster outside the staged window — the Deployments tab shows the by-design empty state that the Exercise 3 CRD gate predicts (the sibling openshell-agent-sandboxing workshop captures it learner-visibly as 03-agents-deployments-empty.png)" width="700"></a>
+</div>
+</div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Observe the list of running agent deployments. For each deployed agent
-instance, the view shows its <strong>Name</strong> and <strong>Status</strong>, along with the <strong>Framework</strong>
-it runs on and the <strong>Sandbox</strong> workload behind it; the <strong>Status</strong> value is one of
-<strong>Ready</strong>, <strong>Pending</strong>, or <strong>Failed</strong>. This is the fast answer to
+<p>If your cluster has agent deployments, observe the list: for each deployed
+agent instance the view shows its <strong>Name</strong> and <strong>Status</strong>, along with the
+<strong>Framework</strong> it runs on and the <strong>Sandbox</strong> workload behind it; the <strong>Status</strong>
+value is one of <strong>Ready</strong>, <strong>Pending</strong>, or <strong>Failed</strong>. This is the fast answer to
 "which of my agents are actually running?" without leaving the dashboard.</p>
 </li>
 <li>
@@ -824,26 +837,35 @@ each namespace, so what you see depends on the project you have selected.
 Agents deployed by other projects do not appear here.</p>
 </li>
 <li>
-<p>Try the filtering capabilities on the list. The toolbar offers <strong>Name</strong> and
-<strong>Status</strong> filters: filter by name to find a specific agent by the first letters
-of its name, or by status — <strong>Ready</strong>, <strong>Pending</strong>, or <strong>Failed</strong> — to isolate, for
-example, the running agent instances in a busy namespace.</p>
+<p>If deployments exist, try the filtering capabilities on the list. The
+toolbar offers <strong>Name</strong> and <strong>Status</strong> filters: filter by name to find a specific
+agent by the first letters of its name, or by status — <strong>Ready</strong>, <strong>Pending</strong>, or
+<strong>Failed</strong> — to isolate, for example, the running agent instances in a busy
+namespace.</p>
 </li>
 <li>
-<p>If your project has no deployed agents, the view shows its <strong>No agent
-deployments found</strong> empty state — that is expected. Deploying an agent (for
-example, as an OpenShell-managed Sandbox CR as covered in the secure agent
-sandboxing preview) makes it appear in this list.</p>
+<p>Expect the honest empty state on this workshop cluster: the Agent Sandbox
+operator is not installed here (Exercise 3 verifies this from the CLI with the
+<code>oc get crd sandboxes.agents.x-k8s.io</code> gate), so no Sandbox CRs exist to
+populate the view and the Deployments tab reports that no agent sandboxes were
+found in this project. That is the truthful current state of this Developer
+Preview on the campaign cluster — not an error in your setup. Where the
+operator ships and an agent is deployed (for example, as an OpenShell-managed
+Sandbox CR as covered in the secure agent sandboxing preview), the deployment
+appears in this list.</p>
 </li>
 </ol>
 </div>
 <div class="sect2">
 <h3 id="_verify_2"><a class="anchor" href="#_verify_2"></a>Verify</h3>
 <div class="paragraph">
-<p>The Agent Ops view opens without error and shows the name and status of each
-deployed agent instance in your selected namespace, with filters that narrow
-the list. If the view is missing, re-check the flag and hard-refresh the
-dashboard.</p>
+<p>The <strong>AI hub → Agents → Deployments</strong> tab opens without error. On a cluster
+where the Agent Sandbox operator is installed it shows the name and status of
+each deployed agent instance in your selected namespace, with filters that
+narrow the list. On this workshop cluster it shows the honest empty state —
+which is exactly what the Exercise 3 CRD gate predicts. If you instead reached
+a 404 page, you followed the retired <strong>Gen AI studio → Agent ops</strong> route: go
+back and use the <strong>Deployments</strong> tab.</p>
 </div>
 <div class="paragraph">
 <p>Now that you know what the dashboard shows, look behind it at the Kubernetes
@@ -857,14 +879,43 @@ resources that produce those entries.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The dashboard list is a view over Kubernetes resources: the agents it shows
-were deployed manually as OpenShell-managed Sandbox custom resources. In this
-exercise you locate those resources with the CLI and match them to what the
-dashboard displayed.</p>
+were deployed manually as OpenShell-managed Sandbox custom resources (CRs),
+backed by the Agent Sandbox operator (the <code>sandboxes.agents.x-k8s.io</code> API).
+In this exercise you check whether that surface exists on your cluster, then
+locate the resources with the CLI and match them to what the dashboard
+displayed.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Discover the exact resource name of the Sandbox CRD on your cluster:</p>
+<p>Check whether the Sandbox surface is installed on your cluster:</p>
+</li>
+</ol>
+</div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get crd sandboxes.agents.x-k8s.io</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If the command returns the CRD, the Agent Sandbox operator is installed and
+you can continue with the steps below. If it returns <code>NotFound</code>, the Sandbox
+surface is not installed on your cluster — installing it is an
+administrator-level control-plane change, not something a workshop user can do
+— and that single fact gates everything else in this exercise: the dashboard
+Deployments tab stays empty, no Sandbox CRs or sandboxed agent pods can exist,
+and <code>oc get sandboxes</code> reports that the server has no such resource type. On
+this workshop cluster the CRD is absent. Read the remaining steps to see what
+to expect when the operator ships in your environment.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>If the CRD exists, discover the exact resource name for your installation —
+<code>oc api-resources</code> reports the authoritative name (OpenShell is itself a
+Developer Preview using upstream artifacts, so the API group and resource name
+can differ between installations) — and use it in the next step rather than
+assuming one:</p>
 </li>
 </ol>
 </div>
@@ -873,26 +924,11 @@ dashboard displayed.</p>
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc api-resources | grep -i sandbox</code></pre>
 </div>
 </div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-Because OpenShell is itself a Developer Preview using upstream
-artifacts, the API group and resource name can differ between installations.
-<code>oc api-resources</code> reports the authoritative name for your cluster — use it in
-the next step rather than assuming one.
-</td>
-</tr>
-</table>
-</div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>List the Sandbox resources across namespaces, using the resource name
-reported by the previous command:</p>
+<p>If the CRD exists, list the Sandbox resources across namespaces, using the
+resource name reported by the previous command:</p>
 </li>
 </ol>
 </div>
@@ -903,11 +939,12 @@ reported by the previous command:</p>
 </div>
 <div class="paragraph">
 <p>Observe the namespaces and names in the output. Every running Sandbox CR
-corresponds to an agent instance entry in the dashboard view from Exercise 2.</p>
+corresponds to an agent instance entry in the dashboard Deployments view from
+Exercise 2.</p>
 </div>
 <div class="imageblock">
 <div class="content">
-<a class="image" href="_images/01-sandbox-crs.png" target="blank"><img src="_images/01-sandbox-crs.png" alt="The Sandboxes list in the console showing the running agent Sandbox CRs with Ready conditions in the workshop namespace" width="700"></a>
+<a class="image" href="_images/01-sandbox-crs.png" target="blank"><img src="_images/01-sandbox-crs.png" alt="The Sandboxes list in the console showing running agent Sandbox CRs with Ready conditions — captured on a cluster where the Agent Sandbox operator is installed; on this workshop cluster the CRD is absent" width="700"></a>
 </div>
 </div>
 <div class="olist arabic">
@@ -923,8 +960,12 @@ filtering on top.</p>
 <div class="sect2">
 <h3 id="_verify_3"><a class="anchor" href="#_verify_3"></a>Verify</h3>
 <div class="paragraph">
-<p>The Sandbox resources you listed with <code>oc get sandboxes -A</code> match the agent
-names and namespaces shown in the dashboard&#8217;s running agent deployments view.</p>
+<p>On a cluster where the CRD exists: the Sandbox resources you listed with
+<code>oc get sandboxes -A</code> match the agent names and namespaces shown in the
+dashboard&#8217;s Deployments view. On this workshop cluster the meaningful check is
+the gate itself: <code>oc get crd sandboxes.agents.x-k8s.io</code> returning <code>NotFound</code>
+correctly predicts the dashboard&#8217;s empty Deployments tab — you have verified
+why the list is empty instead of mistaking it for a failure.</p>
 </div>
 </div>
 </div>
@@ -961,6 +1002,9 @@ names and namespaces shown in the dashboard&#8217;s running agent deployments vi
 </li>
 <li>
 <p>The view is gated by the <code>agentOps</code> dashboard configuration option, not by a component in the <code>DataScienceCluster</code> object</p>
+</li>
+<li>
+<p>The deployments the view lists come from the Agent Sandbox operator&#8217;s Sandbox CRs — where that surface is not installed (as on this workshop cluster), both the dashboard view and the CLI stay honestly empty</p>
 </li>
 </ul>
 </div>

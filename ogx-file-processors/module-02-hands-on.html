@@ -657,13 +657,38 @@ backend, to vector-ready chunks that ground RAG queries.</p>
 <i class="fa icon-important" title="Important"></i>
 </td>
 <td class="content">
-The RHOAI 3.5 documentation describes the File Processors API
+The RHOAI 3.6 documentation describes the File Processors API
 surface (the <code>/v1alpha/file-processors</code> endpoint and its providers) but does
 not publish a direct request example for it. This module therefore tours the
 documented document-processing workflows that the API backs: the
 OpenAI-compatible Files + Vector Stores flow and the Docling pipeline for OGX
 retrieval. Do not invent request payloads for the alpha endpoint; treat the
 workflows below as the supported path.
+</td>
+</tr>
+</table>
+</div>
+<div id="recorded-demo-environment" class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Recorded demo environment</div>
+The interactive demo for this workshop was recorded on 2026-10-16 against
+a cluster then running OGX server 1.2.4+rhaiv.0 with operator 0.13.0 (workbench
+<code>ogx-docs-wb</code>, embedding model <code>granite-embedding-125m-english</code>, project
+<code>abc123-user1</code>). Current RHOAI 3.6 clusters run newer OGX releases (for
+example, server 1.4.2+rhaiv.0 with operator 0.17.2 and the <code>aml-bge-m3</code>
+embedding model), so the service, workbench, and model identifiers shown in
+the recording will differ from yours — select models by <code>model_type</code> as this
+module teaches. As noted above, the <code>/v1alpha/file-processors</code> endpoint remains
+404 on current builds; additionally, on OGX 1.4.2 the OpenAI-compatible Files
+API is not implemented — <code>POST</code>/<code>GET /v1/files</code> return 404 (re-verified live on
+2026-11-28) — so the recorded upload-and-index flow reflects the older build,
+and a current environment supports the models, embeddings, vector-stores, and
+chat workflows only.
 </td>
 </tr>
 </table>
@@ -758,8 +783,8 @@ Processors API orchestrates.</p>
 <p>An inference model and an embedding model are deployed and reachable</p>
 </li>
 <li>
-<p>The <code>ogx-client</code> version 0.3.1 or later is installed in your workbench
-environment</p>
+<p>The <code>ogx-client</code> Python package is installed in your workbench environment
+(PyPI versions start at 1.0.3; this workshop is verified against 1.5.0)</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -772,11 +797,14 @@ environment</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from ogx_client import OgxClient
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from ogx_client import OgxClient, Configuration
 
-# OgxClient requires the service root without the /v1 path suffix.
-# The /v1 suffix is required only for OpenAI-compatible SDKs and raw HTTP requests.
-client = OgxClient(base_url="http://ogx-distribution-service.abc123-user1.svc.cluster.local:8321")</code></pre>
+# OgxClient takes a Configuration whose host is the service root without the
+# /v1 path suffix. The /v1 suffix is required only for OpenAI-compatible SDKs
+# and raw HTTP requests.
+client = OgxClient(
+    Configuration(host="http://ogx-distribution-service.abc123-user1.svc.cluster.local:8321")
+)</code></pre>
 </div>
 </div>
 <div class="olist arabic">
@@ -790,9 +818,12 @@ client = OgxClient(base_url="http://ogx-distribution-service.abc123-user1.svc.cl
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">models = client.models.list()
 
-embedding_model = next(m for m in models if m.model_type == "embedding")
-embedding_model_id = embedding_model.identifier
-embedding_dimension = int(embedding_model.metadata.get("embedding_dimension", 768))</code></pre>
+embedding_model = next(
+    m for m in models
+    if (m.custom_metadata or {}).get("model_type") == "embedding"
+)
+embedding_model_id = embedding_model.id
+embedding_dimension = int(embedding_model.custom_metadata.get("embedding_dimension", 768))</code></pre>
 </div>
 </div>
 <div class="admonitionblock note">
@@ -802,12 +833,12 @@ embedding_dimension = int(embedding_model.metadata.get("embedding_dimension", 76
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-<code>client.models.list()</code> returns <code>Model</code> resources carrying <code>model_type</code>,
-<code>identifier</code>, and <code>metadata</code> fields. A typical OGX project lists one LLM plus
-one embedding model (the verified GPU-run cluster returned
-<code>identifier='nomic-embed-text-v1-5', model_type='embedding'</code> with
-<code>metadata: {'embedding_dimension': 768}</code>). Model identifiers vary by cluster,
-so select by <code>model_type</code> as shown.
+<code>client.models.list()</code> returns <code>Model</code> objects carrying <code>id</code> and
+<code>custom_metadata</code> fields; in the ogx-client 1.x series (verified against 1.5.0)
+the model type and embedding dimension live inside <code>custom_metadata</code>. The
+re-verified workshop cluster returns <code>id='vllm-embedding/aml-bge-m3'</code> with
+<code>custom_metadata: {'model_type': 'embedding', 'embedding_dimension': 1024}</code>.
+Model identifiers vary by cluster, so select by <code>model_type</code> as shown.
 </td>
 </tr>
 </table>
@@ -864,7 +895,7 @@ vector_store = client.vector_stores.create(
     extra_body={
         "embedding_model": embedding_model_id,
         "embedding_dimension": embedding_dimension,
-        "provider_id": "milvus-remote",
+        "provider_id": "pgvector",
     },
 )
 

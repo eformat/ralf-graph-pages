@@ -785,7 +785,7 @@ path maps to the documented enablement variables.</p>
 distribution <code>config.yaml</code> references <code>${env.*}</code> substitution strings. When you
 deploy the OGXServer, the operator injects referenced Secrets as
 <code>OGX_&lt;PROVIDER_ID&gt;_&lt;FIELD&gt;</code> environment variables, and the server resolves
-<code>${env.ANTHROPIC_API_KEY}</code> and <code>${env.ENABLE_GEMINI}</code> at startup. Enablement
+<code>${env.ANTHROPIC_API_KEY}</code> and <code>${env.GEMINI_API_KEY}</code> at startup. Enablement
 here means: create the Secret, reference it from the OGXServer, and let the
 operator roll the pods.</p>
 </div>
@@ -821,7 +821,7 @@ models reference it.</td>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
 <td><strong>provider_type</strong> — the remote provider to enable; <code>remote::gemini</code> is
-enabled the same way through the <code>ENABLE_GEMINI</code> feature flag.</td>
+enabled the same way, with <code>config.api_key</code> resolving <code>${env.GEMINI_API_KEY}</code>.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
@@ -838,7 +838,7 @@ injects the value from your Secret.</td>
 </td>
 <td class="content">
 The RHOAI release notes document only the enablement variables for these
-two providers — <code>ANTHROPIC_API_KEY</code> for <code>remote::anthropic</code> and <code>ENABLE_GEMINI</code>
+two providers — <code>ANTHROPIC_API_KEY</code> for <code>remote::anthropic</code> and <code>GEMINI_API_KEY</code>
 for <code>remote::gemini</code>. The full provider schema (provider ID and config field
 names) follows the upstream OGX <code>config.yaml</code> format; verify field names
 against the provider support table and the OGX documentation for your release
@@ -1013,7 +1013,7 @@ verified inference through the OpenAI-compatible surface.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>remote::anthropic</code> enables through <code>ANTHROPIC_API_KEY</code> and <code>remote::gemini</code> through <code>ENABLE_GEMINI</code></p>
+<p><code>remote::anthropic</code> enables through <code>ANTHROPIC_API_KEY</code> and <code>remote::gemini</code> through <code>GEMINI_API_KEY</code></p>
 </li>
 <li>
 <p>Secrets back every credential; the operator injects them as <code>OGX_&lt;PROVIDER_ID&gt;_&lt;FIELD&gt;</code> environment variables and rolls pods on rotation</p>

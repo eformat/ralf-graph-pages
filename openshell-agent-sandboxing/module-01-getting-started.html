@@ -631,8 +631,9 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>In this module you will take a guided tour of <strong>OpenShell (secure agent sandboxing and
-policy enforcement)</strong> — introduced as a Developer Preview feature of Red Hat OpenShift AI
-3.5 that provides secure agent onboarding on OpenShift. Because this is a Developer Preview,
+policy enforcement)</strong> — the secure agent onboarding feature for OpenShift that was
+introduced as a Developer Preview in Red Hat OpenShift AI 3.5 and ships as a Technology
+Preview in Red Hat OpenShift AI 3.6. Because it is still a preview feature,
 this module is a guided tour of what OpenShell provides and how it fits together, not
 a deployment walkthrough.</p>
 </div>
@@ -660,10 +661,10 @@ a deployment walkthrough.</p>
 </td>
 <td class="content">
 <div class="paragraph">
-<p>This feature is a <strong>Developer Preview</strong>. Per the RHOAI 3.5 release notes, it uses
-upstream artifacts, is not supported for production environments, and may change or
-be removed at any time — focus on the concepts in this tour rather than on memorizing
-specific commands.</p>
+<p>This feature is a <strong>Technology Preview</strong> in RHOAI 3.6, carried forward from its
+introduction as a Developer Preview in RHOAI 3.5. It uses upstream artifacts, is not
+supported for production environments, and may change or be removed at any time —
+focus on the concepts in this tour rather than on memorizing specific commands.</p>
 </div>
 </td>
 </tr>
@@ -675,9 +676,9 @@ specific commands.</p>
 <h2 id="_exercise_1_what_openshell_provides"><a class="anchor" href="#_exercise_1_what_openshell_provides"></a>Exercise 1: What OpenShell provides</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>OpenShell is an <strong>agent-aware sandboxing platform</strong>. According to the RHOAI 3.5
-documentation, it provides policy-controlled, isolated execution environments for AI
-agents and enforces fine-grained restrictions on three surfaces:</p>
+<p>OpenShell is an <strong>agent-aware sandboxing platform</strong>. It provides policy-controlled,
+isolated execution environments for AI agents and enforces fine-grained restrictions
+on three surfaces:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -728,8 +729,9 @@ resources (CRs)</strong>, which is how OpenShell keeps track of agent instances.
 <h2 id="_exercise_2_what_the_guide_covers"><a class="anchor" href="#_exercise_2_what_the_guide_covers"></a>Exercise 2: What the guide covers</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Per the RHOAI 3.5 release notes, OpenShell ships as a Developer Preview for secure
-agent onboarding, and the included guide covers five areas:</p>
+<p>OpenShell ships as a Technology Preview for secure agent onboarding in RHOAI 3.6
+(first introduced as a Developer Preview in RHOAI 3.5), and the included guide covers
+five areas:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -829,7 +831,7 @@ enforcement with guardrails</p>
 restrictions on system calls, network access, and tool availability</p>
 </li>
 <li>
-<p>The Developer Preview guide covers Helm deployment, mTLS, LLM provider setup,
+<p>The Technology Preview guide covers Helm deployment, mTLS, LLM provider setup,
 isolated sandboxes, and controlled network egress, using upstream artifacts</p>
 </li>
 <li>

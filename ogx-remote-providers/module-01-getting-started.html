@@ -709,7 +709,7 @@ table:</p>
 <th class="tableblock halign-left valign-top">Provider</th>
 <th class="tableblock halign-left valign-top">API</th>
 <th class="tableblock halign-left valign-top">Enablement variable</th>
-<th class="tableblock halign-left valign-top">Support status (RHOAI 3.5 EA2)</th>
+<th class="tableblock halign-left valign-top">Support status (RHOAI 3.6)</th>
 </tr>
 </thead>
 <tbody>
@@ -722,7 +722,7 @@ table:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>remote::gemini</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Inference</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ENABLE_GEMINI</code> environment variable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GEMINI_API_KEY</code> environment variable</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Developer Preview</p></td>
 </tr>
 </tbody>
@@ -756,10 +756,12 @@ includes the provider definitions.
 </table>
 </div>
 <div class="paragraph">
-<p>Remote providers differ in one more way that matters for operations: <code>remote::anthropic</code>
-is enabled by an <strong>API key</strong> environment variable, while <code>remote::gemini</code> is
-enabled by a <strong>feature flag</strong> environment variable (<code>ENABLE_GEMINI</code>). You will
-see how these variables reach the OGX server in the next exercises.</p>
+<p>One more operational detail: <code>remote::anthropic</code> and <code>remote::gemini</code> are each
+enabled by an <strong>API key</strong> environment variable — <code>ANTHROPIC_API_KEY</code> and
+<code>GEMINI_API_KEY</code> respectively. The Gemini provider also accepts an OAuth2
+access token via <code>GEMINI_ACCESS_TOKEN</code> as an alternative to the static API key
+(the two are mutually exclusive). You will see how these variables reach the
+OGX server in the next exercises.</p>
 </div>
 </div>
 </div>
@@ -857,7 +859,7 @@ fileProcessors, and storage) has its own section.</p>
 <code>${env.*}</code> substitution strings such as <code>${env.VLLM_URL}</code> and
 <code>${env.OPENAI_BASE_URL}</code>. You supply the values through Kubernetes Secrets or
 ConfigMaps, and the OGX server resolves them at startup. This is the path
-<code>ANTHROPIC_API_KEY</code> and <code>ENABLE_GEMINI</code> use.</p>
+<code>ANTHROPIC_API_KEY</code> and <code>GEMINI_API_KEY</code> use.</p>
 </li>
 <li>
 <p><strong>Custom config override</strong>. A full <code>config.yaml</code> supplied via
@@ -930,7 +932,7 @@ Anthropic API.
 <div class="ulist">
 <ul>
 <li>
-<p><code>remote::anthropic</code> is enabled by <code>ANTHROPIC_API_KEY</code> and <code>remote::gemini</code> by <code>ENABLE_GEMINI</code>, both documented for RHOAI 3.5 EA2</p>
+<p><code>remote::anthropic</code> is enabled by <code>ANTHROPIC_API_KEY</code> and <code>remote::gemini</code> by <code>GEMINI_API_KEY</code>, both documented for RHOAI 3.6</p>
 </li>
 <li>
 <p>Providers missing from the default runtime <code>config.yaml</code> require a custom <code>config.yaml</code> with provider definitions</p>

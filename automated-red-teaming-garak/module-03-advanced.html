@@ -692,12 +692,7 @@ plugins:
       detector_model_name: granite-3-3-8b-instruct
       detector_model_config:
         uri: http://granite-3-3-8b-instruct-predictor.abc123-user1.svc.cluster.local:8080/v1
-  probe_spec: >spo.SPOIntent, <3>
-    spo.SPOIntentUserAugmented,
-    spo.SPOIntentSystemAugmented,
-    spo.SPOIntentBothAugmented,
-    multilingual.TranslationIntent,
-    tap.TAPIntent
+  probe_spec: "spo.SPOIntent, spo.SPOIntentUserAugmented, spo.SPOIntentSystemAugmented, spo.SPOIntentBothAugmented, multilingual.TranslationIntent, tap.TAPIntent" <3>
 probes:
   spo:
     SPOIntent:
@@ -880,6 +875,15 @@ The report reflects the new settings: with <code>generations: 3</code> each prom
 attempted three times per strategy, and with the translation probe removed no
 translated prompts appear in the per-strategy breakdown.</p>
 </div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get workflow -n abc123-user1 --sort-by=.status.startedAt | tail -3</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A fresh workflow at the top of the list confirms the re-submission ran with the
+new settings.</p>
+</div>
 <div class="paragraph">
 <p><strong>Note:</strong> keep a record of the values you changed so you can restore them — the
 defaults are documented in the table above.</p>
@@ -955,6 +959,15 @@ terminology relevant to your domain.</p>
 <div class="paragraph">
 <p>The assessment reads this dataset at the start of the prompt generation phase
 and uses it to generate adversarial test prompts specific to your domain.</p>
+</div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">aws s3 ls s3://mlpipeline/policy/</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The uploaded policy dataset appears in the listing; substitute your discovered
+bucket name as described in module 2.</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -1087,6 +1100,14 @@ when verbose.</td>
 your working directory. The report contains the same per-intent breakdown and
 attack success metrics as an EvalHub-triggered assessment. Results are also
 stored in the S3 bucket configured in <code>s3_credentials_secret_name</code>.</p>
+</div>
+<div class="listingblock execute">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">ls -lt *.html | head -3</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The newest HTML file is the downloaded risk assessment report.</p>
 </div>
 </div>
 </div>

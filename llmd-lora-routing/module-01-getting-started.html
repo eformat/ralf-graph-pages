@@ -630,10 +630,10 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>In this module you will get a guided tour of LoRA-aware routing for llm-d in
-your workshop cluster: what the feature does, why adapter cold-load latency
-matters, and how the llm-d serving stack in RHOAI 3.6 makes adapter-aware
-routing decisions.</p>
+<p>In this module you will get a guided tour of Low-Rank Adaptation (LoRA)-aware
+routing for llm-d in your workshop cluster: what the feature does, why adapter
+cold-load latency matters, and how the llm-d serving stack in Red Hat
+OpenShift AI (RHOAI) 3.6 makes adapter-aware routing decisions.</p>
 </div>
 <div class="paragraph">
 <p><strong>Learning objectives:</strong></p>
@@ -657,7 +657,7 @@ routing decisions.</p>
 <h2 id="_exercise_1_understand_lora_aware_request_routing"><a class="anchor" href="#_exercise_1_understand_lora_aware_request_routing"></a>Exercise 1: Understand LoRA-aware request routing</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Low-Rank Adaptation (LoRA)</strong> is a parameter-efficient fine-tuning technique
+<p><strong>LoRA</strong> is a parameter-efficient fine-tuning technique
 that freezes the pre-trained model weights and injects trainable low-rank
 matrices into each transformer layer, enabling task-specific adaptation with a
 fraction of the memory and compute required for full fine-tuning. Because
@@ -798,7 +798,7 @@ administrator access, open both pages now and note the columns shown — you
 will walk the routing-layer exercises in the next module. The llm-d routing
 configurations page shows an empty state when no router
 <code>LLMInferenceServiceConfig</code> resources have been created yet:
-image::01-llmd-routing-configurations.png[The Settings &gt; llm-d routing configurations page in its empty state, with no router configurations created yet in the workshop cluster,link=self,window=blank,width=700]</p>
+image::01-llmd-routing-configurations.png[<span class="menuseq"><b class="menu">The Settings</b>&#160;<i class="fa fa-angle-right caret"></i> <b class="menuitem">llm-d routing configurations page in its empty state, with no router configurations created yet in the workshop cluster</b></span>,link=self,window=blank,width=700]</p>
 </div>
 <div class="paragraph">
 <p>Now that you know where adapter-aware routing decisions happen, you will confirm
@@ -818,16 +818,35 @@ stack is present in your working project.</p>
 <ol class="arabic">
 <li>
 <p>Confirm that <code>LLMInferenceService</code> resources are recognized by the cluster
-and list any deployed models:</p>
+and list the deployed models. The workshop model <code>maas-llmd-demo</code> is
+pre-deployed into your project — this is the deployment every exercise in
+this workshop inspects, so you do not deploy anything yourself:</p>
 <div class="listingblock execute">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">oc get llmisvc -n abc123-user1</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Expected output shows either a list of deployed models with their URL and
-<code>READY</code> status, or <code>No resources found</code> if you have not deployed a model yet.
-Both are fine for this guided tour.</p>
+<p>Expected output shows <code>maas-llmd-demo</code> in the list with its URL and <code>READY</code>
+status. The top-level <code>READY</code> condition can read <code>Unknown</code> while platform
+validation settles — the workload conditions you check at the end of this
+exercise are the signal.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>If <code>oc get llmisvc</code> fails with <code>the server doesn&#8217;t have a resource type</code>, the
+Distributed Inference with llm-d component is not enabled in your cluster. Ask
+your workshop facilitator before continuing.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </li>
 <li>
@@ -841,9 +860,10 @@ method in the wizard:</p>
 <div class="paragraph">
 <p>Expected output lists the preset templates the llm-d method expands into:
 topology templates (single-node, multi-node, prefill/decode, CPU and
-accelerator variants), scheduler presets with their EPP configurations, and
-the router route. On this cluster the names begin with <code>v3-6-0-</code> and they live
-in the <code>redhat-ods-applications</code> namespace.</p>
+accelerator variants), and scheduler presets with their EPP configurations.
+On this cluster the names begin with <code>v3-6-0-</code> and they live
+in the <code>redhat-ods-applications</code> namespace. Router-typed configs would appear
+here when created — none exist on this cluster.</p>
 </div>
 </li>
 <li>
@@ -860,22 +880,6 @@ techniques such as cache-aware routing and disaggregated prefill and decode.
 Click <strong>Cancel</strong> to leave the wizard without creating a deployment.</p>
 </li>
 </ol>
-</div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-tip" title="Tip"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>If <code>oc get llmisvc</code> fails with <code>the server doesn&#8217;t have a resource type</code>, the
-Distributed Inference with llm-d component is not enabled in your cluster. Ask
-your workshop facilitator before continuing.</p>
-</div>
-</td>
-</tr>
-</table>
 </div>
 <div class="sect2">
 <h3 id="_verify_3"><a class="anchor" href="#_verify_3"></a>Verify</h3>
@@ -959,9 +963,18 @@ wizard&#8217;s llm-d method expands into when a model is deployed.</p>
 <div class="paragraph">
 <p><strong>Next steps:</strong></p>
 </div>
-<div class="paragraph">
-<p>Continue to the next module, where you inspect the routing layer hands-on and
-observe the request metrics that reveal adapter-targeted routing.</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Re-run the read-only <code>oc</code> commands from this module any time you want to re-confirm the stack</p>
+</li>
+<li>
+<p>Continue to module 02, where you inspect the routing layer hands-on</p>
+</li>
+<li>
+<p>Send inference requests and observe the request metrics that reveal adapter-targeted routing</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
