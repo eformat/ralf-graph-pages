@@ -214,6 +214,27 @@ html, body {
   text-shadow: 0 1px 8px rgba(0,0,0,.8);
 }
 
+/* ── Scope note (i12225 2026-12-03): the results section is honestly scoped
+      out of this recording — additive banner only; all 10 baked frames, the
+      DATA island cues, and steps.json are byte-identical to the original
+      capture (md5 172d1a79594e59e9ceb2f1df286af286). ── */
+#scopeNote {
+  position: absolute;
+  top: 72px; left: 36px;
+  max-width: 980px;
+  padding: 12px 20px;
+  background: rgba(58, 52, 22, 0.93);
+  color: #ffe9a8;
+  border: 1px solid #8a7a3a;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  z-index: 25;
+  pointer-events: none;
+  box-shadow: 0 8px 30px rgba(0,0,0,.5);
+}
+#scopeNote strong { color: #ffd875; }
+
 /* ── Detail panel: Arcade's right slide-in, with Hide details ── */
 #panel {
   position: absolute;
@@ -329,6 +350,7 @@ html, body {
       <div id="pickBox"></div>
     </div>
     <div id="hud"><span class="title" id="hudTitle"></span><span class="count" id="hudCount"></span></div>
+    <div id="scopeNote"><strong>Scope note — results section scoped out.</strong> This walkthrough records the working wizard and setup surface. The optimization run of record never completed on this CPU-only environment (bge-m3 embedding vs the pipeline client's 300&#8202;s timeout; its capacity-node pin was later recycled), so no leaderboard or Sample Q&amp;A results exist to record. Results fold back when the environment fix lands.</div>
     <div id="caption"></div>
     <div id="pills"></div>
     <aside id="panel">

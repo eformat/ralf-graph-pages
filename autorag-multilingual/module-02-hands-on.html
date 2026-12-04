@@ -994,6 +994,43 @@ generation model.</p>
 </li>
 </ul>
 </div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="title">Results pending environment fix — leaderboard, pattern details, and Sample Q&amp;A</div>
+<div class="paragraph">
+<p>Everything this exercise describes from here on — the leaderboard, the pattern
+details view, the French Sample Q&amp;A, and <strong>Try this pattern</strong> — has <strong>no recorded
+results in this workshop environment yet</strong>. The optimization run of record
+(aml-fr-autorag-01) never reached <strong>Complete</strong>, so AutoRAG has rendered no
+leaderboard and there is nothing to screenshot. The recorded blocker is the
+embedding stage: on this CPU-only cluster the <code>bge-m3</code> model server cannot
+embed the full French corpus within the pipeline client&#8217;s 300-second timeout,
+and the mitigation that made embedding fast (pinning the predictor to a
+dedicated capacity node) later regressed when that node was recycled by
+cluster autoscaling — the model server is currently unschedulable (verified
+live 2026-12-03: <code>FailedScheduling</code>, the pinned hostname no longer matches any
+node). Completing the run requires a GPU-backed embedding backend or a
+capacity-stable CPU node plus an upstream timeout/batch-size change; the gap
+is tracked with the operator (asks Q265/Q273/Q280). Follow the steps below in
+your own environment, where a healthy run completes normally and renders
+exactly the results UI described here; until the environment fix lands in this
+workshop environment, the results screenshots stay honestly omitted and no
+results values are fabricated.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/02-run-created.png" target="blank"><img src="_images/02-run-created.png" alt="The working surface this environment does deliver: the aml-fr-autorag-01 results page with the AutoRAG pipeline run badge showing Running and the 13-stage pipeline DAG progressing — the state the run of record is still in" width="700"></a>
+</div>
+</div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -1030,11 +1067,26 @@ and the pattern&#8217;s generated French answers</p>
 a regulatory corpus, read the generated French answers against the policy
 wording: a correct RTO/RPO or CET1 threshold answer that misquotes the policy
 is a faithfulness problem, not a retrieval problem.</p>
-</li>
-</ol>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The pattern-details and Sample Q&amp;A screenshots belong to the same results
+fold-back pending the environment fix — see <strong>Results pending environment fix</strong>
+at the top of this exercise. Steps 3-4 describe exactly what the pattern
+details view shows once your own run completes; in this workshop environment
+those screenshots stay honestly omitted (the run of record is still in
+progress, verified 2026-12-03).</p>
 </div>
-<div class="olist arabic">
-<ol class="arabic">
+</td>
+</tr>
+</table>
+</div>
+</li>
 <li>
 <p>Optional: To test a pattern interactively, select <strong>Try this pattern</strong> from
 the actions menu. A chat panel opens where you can ask questions about the

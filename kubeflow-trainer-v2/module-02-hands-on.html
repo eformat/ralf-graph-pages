@@ -833,8 +833,11 @@ the pods' <code>job-name</code> value is the child Job name, not the TrainJob na
 </div>
 <div class="paragraph">
 <p>One pod per training node appears in <code>Running</code> state — for example,
-<code>pytorch-minimal-example-node-0-0</code> and <code>pytorch-minimal-example-node-1-0</code>. Read
-the logs of a training pod to see the distributed process group come up:</p>
+<code>pytorch-minimal-example-node-0-0</code> and <code>pytorch-minimal-example-node-1-0</code>. Each
+actual pod name ends with a random five-character suffix, for example
+<code>pytorch-minimal-example-node-0-0-4qwrg</code>, so copy the exact pod name from the
+listing when you read the logs. Read the logs of a training pod to see the
+distributed process group come up:</p>
 </div>
 <div class="listingblock execute">
 <div class="content">
@@ -867,6 +870,27 @@ Done.</pre>
 <p>Click <strong>Workloads → Pods</strong> and confirm the requested training node pods are running.</p>
 </li>
 </ul>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+In this RHOAI 3.6 build the console <strong>Home → Search</strong> page lists <code>TrainJob</code> in the resource
+filter but the results table stays empty — a Search-page rendering limitation, not a job failure
+(the same behavior applies to other custom resources). The <code>TrainJob</code> CRD is installed (Kubeflow
+Trainer enabled in the DataScienceCluster plus the JobSet operator) and the job is running; confirm
+it on the OpenShift AI dashboard&#8217;s <strong>Develop and train</strong> → <strong>Jobs</strong> page instead:
+</td>
+</tr>
+</table>
+</div>
+<div class="imageblock">
+<div class="content">
+<a class="image" href="_images/01-trainjob-dashboard.png" target="blank"><img src="_images/01-trainjob-dashboard.png" alt="The Jobs page in the OpenShift AI dashboard listing the pytorch-minimal-example TrainJob in the workshop project" width="700"></a>
+</div>
 </div>
 <div class="admonitionblock tip">
 <table>

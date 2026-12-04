@@ -939,6 +939,20 @@ vLLM CPU runtime digest, it is a node-level registry resolution issue rather
 than an authoring error — delete the pod so it reschedules onto a node that
 has the image cached.</p>
 </div>
+<div class="paragraph">
+<p>If the <code>aml-bge-m3</code> wait times out instead, check the predictor pod&#8217;s
+scheduling events: <code>FailedScheduling</code> with "didn&#8217;t match Pod&#8217;s node
+affinity/selector" means the deployment&#8217;s node pin no longer matches any node.
+The multilingual stack pins the embedding predictor to a dedicated capacity
+node so CPU embedding stays inside the pipeline client&#8217;s 300-second timeout,
+and cluster autoscaling can recycle that node between sessions. Re-pin the
+<code>nodeSelector</code> in <code>embedding-model-bge-m3.yaml</code> to a current node (or remove
+the pin and let the scheduler place the pod) and re-apply. This workshop
+environment recorded exactly this state on 2026-12-03 — the embedding model
+server unschedulable while the optimization run&#8217;s results fold-back stays
+pending (see the <strong>Results pending environment fix</strong> note in
+<a href="module-02-hands-on.html" class="xref page">Module 02</a>).</p>
+</div>
 </div>
 </div>
 </div>

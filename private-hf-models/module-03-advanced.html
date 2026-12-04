@@ -705,6 +705,24 @@ writes a boolean into the TrustyAI CR field — the apply fails with
 <code>expected string, got false</code> — the spec never reconciles, the DSC status stays
 <code>False</code>, and the cycle repeats.</p>
 </li>
+</ol>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The step below is the documented remediation path, not an out-of-band
+hack — it edits the DSC spec itself so the controller&#8217;s write matches the CR
+schema.
+</td>
+</tr>
+</table>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
 <p>The workaround is to fix the spec values so the controller&#8217;s write matches the
 CR schema. The platform remains functional meanwhile — the DSC status is the
@@ -767,7 +785,7 @@ pattern: the metadata database is healthy, the API tier is scaled down.</p>
 <strong>owned by the <code>Catalog</code> CR</strong> (<code>aihub.opendatahub.io/v1alpha1</code>, name <code>catalog</code>,
 owned by the <code>AIHub</code> component), and the aihub-controller reconciles it every
 15 seconds. Scale-down to zero is the operator&#8217;s <strong>containment</strong> mode while the
-Catalog activation is Failed — the CRD says so explicitly ("Deployment
+Catalog activation is Failed — the CRD (CustomResourceDefinition) says so explicitly ("Deployment
 scale-down is temporary containment", pending RHOAIENG-97414). A manual
 <code>oc scale</code> (or patch of <code>spec.replicas</code>) succeeds against the API server and
 is <strong>reverted within seconds</strong> — no RBAC grant can win that race.</p>
@@ -787,6 +805,21 @@ is <strong>reverted within seconds</strong> — no RBAC grant can win that race.
 workload after a failed data-image initialization — the replica state is a
 symptom, not the disease.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The operator strips custom env from the deployment on every activation
+attempt. After a successful activation retry, re-apply the HF credential env
+(<code>deploy/30-model-catalog-hf-env.yaml</code>) — that env loss is expected operator
+behavior, not an error in your run.
+</td>
+</tr>
+</table>
+</div>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
@@ -796,9 +829,7 @@ retry the selected images"): pin the digest the operator already resolved
 and imported successfully. That is a real spec change (generation bump) but
 semantically the same images, so the controller re-runs activation and, on
 success, <strong>scales the deployment up itself</strong>. The full runbook lives in
-<code>deploy/31-catalog-activation-retry.yaml</code> in this feature&#8217;s tree. Re-apply
-the HF credential env afterwards (<code>deploy/30-model-catalog-hf-env.yaml</code>) —
-the operator strips custom env on every activation attempt.</p>
+<code>deploy/31-catalog-activation-retry.yaml</code> in this feature&#8217;s tree.</p>
 </li>
 <li>
 <p>Operator escalation remains the fallback when the activation retry fails, or

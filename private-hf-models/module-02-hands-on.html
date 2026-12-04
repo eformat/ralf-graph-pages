@@ -746,7 +746,7 @@ backend running:</p>
 <ol class="arabic">
 <li>
 <p>Confirm the RHAISTRAT-1258 staging namespace is up — the workbench notebook pod
-<code>Running</code> and its PVC <code>Bound</code>:</p>
+<code>Running</code> and its PVC (PersistentVolumeClaim) <code>Bound</code>:</p>
 </li>
 </ol>
 </div>
@@ -983,13 +983,13 @@ RHAISTRAT-1258 slug (<code>private-hf-models</code>, maturity GA, 3.6) in
   slug: private-hf-models
   maturity: GA
   scaffolded: true
-  enriched: true
+  enriched: false
   modules_estimate: 3
-  description: "Retrieve PRIVATE models from Hugging Face through the model catalog"
-  prerequisites: ["RHOAI 3.6 installed", "model-catalog deployment READY &gt;= 1",
-                  "Fine-grained READ-ONLY HF token"]
+  description: "Authenticated discovery and deployment of private Hugging Face models through the Model Catalog"
+  prerequisites: ["RHOAI operator installed", "Model Catalog accessible", "Hugging Face token"]
   version_introduced: "3.6"
-  tags: [model-catalog, hugging-face, private-models]</code></pre>
+  tags: [model-catalog, hugging-face, private-models]
+  jira: "RHAISTRAT-1258"</code></pre>
 </div>
 </div>
 <div class="sect2">
