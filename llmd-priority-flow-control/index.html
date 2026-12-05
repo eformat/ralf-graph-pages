@@ -661,7 +661,7 @@
 </td>
 <td class="content">
 <div class="paragraph">
-<p>The demo environment is CPU-only and the model workload intentionally stays down (<code>MainWorkloadReady=False</code>); the load-generation exercises are validated against the Endpoint Picker&#8217;s documented rejection path (<code>503 rejected-no-endpoints</code>) rather than a serving model.</p>
+<p>The demo environment serves the model on CPU (<code>MainWorkloadReady=True</code> — OCI modelcar <code>qwen2.5-0.5b-instruct</code>, live-verified 2026-12-05); the flow-control exercises drive sustained load against the serving model, and the Endpoint Picker&#8217;s documented rejection path (<code>503 rejected-no-endpoints</code>) is what the sheddable tier hits under saturation — the demo&#8217;s taught behavior, not an environment workaround.</p>
 </div>
 </td>
 </tr>
