@@ -145,7 +145,18 @@ html, body {
   font-size: 26px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  white-space: nowrap;
+  /* G1 text-fit (skill v2): wrap instead of clipping. white-space:nowrap here
+     baked horizontal overflow into every player this template emits — captions
+     wider than the box scrolled past max-width and clipped mid-word at the
+     viewport edge (19 frozen-backtest G1 cue-fails, fact 13168: llmd cue-0
+     rendered 3790px wide in a 1398px box). Captions now wrap inside the box;
+     the AUTHOR caption budget in recipes/arcade.md keeps cues to one line
+     (two max). Never solve overflow by shrinking the font below the 12px
+     effective floor — the G1 gate fails that too. */
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
+  line-height: 1.25;
   opacity: 1;
   transition: opacity 0.22s ease;
   z-index: 20;
