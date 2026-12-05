@@ -1151,7 +1151,7 @@ OpenAI-compatible <code>/v1/moderations</code> endpoint. The configuration lives
 provider</strong>, not at the CRD level, and is set by the platform administrator. Clients opt in
 per-request by setting <code>guardrails: true</code> on the Responses API request:</p>
 </div>
-<div class="listingblock">
+<div class="listingblock execute">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">curl -s -X POST "$OGX_URL/v1/responses" \
   -H "Content-Type: application/json" \
