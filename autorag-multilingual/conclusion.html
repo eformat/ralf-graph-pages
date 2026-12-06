@@ -135,6 +135,22 @@
         </li>
       </ul>
     </li>
+    <li class="component">
+      <span class="title">AutoRAG Graph-Based Retrieval Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-graph-retrieval/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG MaaS Integration Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-maas-integration/index.html">default</a>
+        </li>
+      </ul>
+    </li>
     <li class="component is-current">
       <span class="title">AutoRAG Multilingual Workshop</span>
       <ul class="versions">
@@ -148,6 +164,22 @@
       <ul class="versions">
         <li class="version">
           <a href="../autorag-ocr-ingestion/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG Post-Experiment RAG Application Deployment Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-post-experiment-deploy/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG Relationship-Enriched Retrieval Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../relationship-enriched-retrieval/index.html">default</a>
         </li>
       </ul>
     </li>
@@ -695,6 +727,34 @@ data, auto-detected French judge) aligned at every layer.</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_2039"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_2039"></a>Release note (drafted for RHAISTRAT-2039)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Feature</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> Multi-lingual support for AutoRAG is now generally available in Red
+Hat OpenShift AI. You can optimize RAG configurations for non-English
+corpora: you provide an evaluation data set written in your target language,
+and the optimization run detects the evaluation questions' language
+automatically — the wizard has no language selector. Combined with models
+that support your target language, such as a multilingual embedding model
+(for example BAAI/bge-m3, 1024 dimensions, 100+ languages), the standard
+optimization loop — chunking, vectorization, RAG-pattern evaluation,
+leaderboard ranking, and generated notebooks — runs end to end in the target
+language. Reason: the documented AutoRAG workflow previously targeted
+English-language corpora with English-only embedding models. Result: you can
+take a non-English document set from object storage to a leaderboard-ranked
+RAG pattern without translating the corpus or the test data.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_resources"><a class="anchor" href="#_resources"></a>Resources</h2>
 <div class="sectionbody">
 <div class="admonitionblock note">
@@ -711,6 +771,9 @@ The Red Hat OpenShift AI (RHOAI) 3.6 documentation tree is not yet published on 
 </div>
 <div class="ulist">
 <ul>
+<li>
+<p><a href="https://redhat.atlassian.net/browse/RHAISTRAT-2039">RHAISTRAT-2039 — Multi-Lingual Support for AutoRAG (GA)</a> — the feature tracker item (release-note type drafted above)</p>
+</li>
 <li>
 <p><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/latest/html/working_with_autorag/index">Working with AutoRAG</a></p>
 </li>

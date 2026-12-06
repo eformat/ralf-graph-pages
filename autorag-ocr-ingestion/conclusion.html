@@ -139,6 +139,22 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">AutoRAG Graph-Based Retrieval Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-graph-retrieval/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG MaaS Integration Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-maas-integration/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">AutoRAG Multilingual Workshop</span>
       <ul class="versions">
         <li class="version">
@@ -151,6 +167,22 @@
       <ul class="versions">
         <li class="version is-current">
           <a href="index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG Post-Experiment RAG Application Deployment Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../autorag-post-experiment-deploy/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">AutoRAG Relationship-Enriched Retrieval Workshop</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../relationship-enriched-retrieval/index.html">default</a>
         </li>
       </ul>
     </li>
@@ -695,10 +727,40 @@
 </div>
 </div>
 <div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_1860"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_1860"></a>Release note (drafted for RHAISTRAT-1860)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Feature</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> AutoRAG in Red Hat OpenShift AI now supports OCR-based document
+ingestion. When you create an optimization run over a document corpus, pages
+that carry an embedded text layer (including born-digital PDFs) are read
+directly, while scanned or image-only pages are recognized automatically with
+optical character recognition during ingestion — no manual pre-extraction step
+is required. The recognized text flows through the standard AutoRAG pipeline:
+chunking, vectorization into your vector database, and RAG-pattern
+optimization and evaluation. Reason: paper-based or scanned document corpora
+previously had to be converted to text by hand before AutoRAG could use them.
+Result: you can point an AutoRAG run at a corpus of scanned service bulletins,
+forms, or manuals, and the ingestion pipeline reads the pages, vectorizes the
+recognized text, and optimizes and evaluates RAG patterns over it end to end.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_resources"><a class="anchor" href="#_resources"></a>Resources</h2>
 <div class="sectionbody">
 <div class="ulist">
 <ul>
+<li>
+<p><a href="https://redhat.atlassian.net/browse/RHAISTRAT-1860">RHAISTRAT-1860 — AutoRAG Support for OCR-Based Document Ingestion</a> — the feature tracker item (release-note type drafted above)</p>
+</li>
 <li>
 <p><a href="https://github.com/opendatahub-io/odh-dashboard/tree/main/packages/autorag">AutoRAG dashboard package (upstream OpenDataHub — grounding source for this workshop)</a></p>
 </li>
