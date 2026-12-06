@@ -16,6 +16,15 @@
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-automl.xml</loc>
 </sitemap>
 <sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-automl-experiment-notebook.xml</loc>
+</sitemap>
+<sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-automl-large-tabular.xml</loc>
+</sitemap>
+<sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-automl-test-data.xml</loc>
+</sitemap>
+<sitemap>
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-autorag.xml</loc>
 </sitemap>
 <sitemap>

@@ -107,6 +107,30 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">Auto ML Experiment Notebook</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-experiment-notebook/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">Auto ML Large Tabular Data Support (1GB+)</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-large-tabular/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">Auto ML Test Data Support</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-test-data/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">Automated Red Teaming (powered by Garak)</span>
       <ul class="versions">
         <li class="version">
@@ -736,6 +760,34 @@ dashboards</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_2550"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_2550"></a>Release note (drafted for RHAISTRAT-2550)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Enhancement</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> Training workloads running through Kubeflow Trainer v2 in Red Hat
+OpenShift AI now expose native Prometheus telemetry. The Kubeflow Trainer
+controller publishes its control-plane metrics — TrainJob reconciles, runtime
+catalog activity, and JobSet and Kueue counters — on a dedicated metrics
+port, a ServiceMonitor for the controller ships with the operator, and the
+platform Prometheus scrapes them when the hosting namespace carries the
+<code>openshift.io/cluster-monitoring=true</code> label. Reason: previously the
+training controller&#8217;s pipeline state was observable only through <code>oc</code> and
+the dashboard Jobs page, with no metric history to correlate against the
+life of a training job. Result: you can query the training telemetry from
+the platform Thanos querier — no user-defined monitoring stack or
+user-defined workload scanning required — to prove what a TrainJob actually
+did, from reconcile counts to the JobSet and Kueue transitions behind it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_resources"><a class="anchor" href="#_resources"></a>Resources</h2>
 <div class="sectionbody">
 <div class="admonitionblock note">
@@ -768,7 +820,7 @@ The Red Hat OpenShift AI (RHOAI) 3.6 documentation tree is not yet published on 
 <p><a href="https://docs.openshift.com/container-platform/4.18/observability/monitoring/understanding-the-monitoring-stack.html">Understanding the OpenShift monitoring stack</a></p>
 </li>
 <li>
-<p>Upstream feature: <a href="https://redhat.atlassian.net/browse/RHAISTRAT-2550">RHAISTRAT-2550 — Native Prometheus telemetry for Kubeflow Trainer v2 training workloads</a></p>
+<p>Upstream feature: <a href="https://redhat.atlassian.net/browse/RHAISTRAT-2550">RHAISTRAT-2550 — Native Prometheus telemetry for Kubeflow Trainer v2 training workloads</a> (release-note type drafted above)</p>
 </li>
 <li>
 <p><a href="index.html" class="xref page">Back to the workshop overview</a></p>

@@ -104,6 +104,30 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">Auto ML Experiment Notebook</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-experiment-notebook/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">Auto ML Large Tabular Data Support (1GB+)</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-large-tabular/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
+      <span class="title">Auto ML Test Data Support</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../automl-test-data/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">Automated Red Teaming (powered by Garak)</span>
       <ul class="versions">
         <li class="version">
@@ -721,6 +745,36 @@
 </div>
 </div>
 <div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_2694"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_2694"></a>Release note (drafted for RHAISTRAT-2694)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Feature</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> AutoML in Red Hat OpenShift AI is now generally available. You
+provide training data in CSV format from an S3-compatible bucket, select a
+prediction task type — binary classification, multiclass classification,
+regression, or time series forecasting — and AutoML, powered by AutoGluon,
+trains and evaluates multiple candidate models, ranks them on a leaderboard,
+and lets you register the winner to a model registry or save an experiment
+notebook for predictions in a workbench. Reason: AutoML was previously
+available as a Technology Preview feature, with the APIs and configuration
+fields it depends on (the dashboard&#8217;s <code>automl</code> flag and the AutoML pipelines
+option on the pipeline server) subject to change and without Red Hat
+production support. Result: AutoML is supported for production use in Red
+Hat OpenShift AI 3.6, including the model detail views (feature importance,
+confusion matrix, ROC and precision-recall curves, and time series
+backtesting charts) and deployment through the AutoGluon serving runtime for
+KServe.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="_resources"><a class="anchor" href="#_resources"></a>Resources</h2>
 <div class="sectionbody">
 <div class="admonitionblock note">
@@ -737,6 +791,9 @@ The Red Hat OpenShift AI (RHOAI) 3.6 documentation tree is not yet published on 
 </div>
 <div class="ulist">
 <ul>
+<li>
+<p><a href="https://redhat.atlassian.net/browse/RHAISTRAT-2694">RHAISTRAT-2694 — Promote AutoML to Generally Available in Red Hat OpenShift AI</a> — the feature tracker item (docs child RHAI-997; release-note type drafted above)</p>
+</li>
 <li>
 <p><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/latest/html/working_with_automl/index">Working with AutoML</a></p>
 </li>
