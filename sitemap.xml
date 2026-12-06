@@ -67,6 +67,9 @@
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-grpo-training-pipelines.xml</loc>
 </sitemap>
 <sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-hisparse-kv-offload.xml</loc>
+</sitemap>
+<sitemap>
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-home.xml</loc>
 </sitemap>
 <sitemap>
@@ -103,7 +106,16 @@
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-llmd-lora-routing.xml</loc>
 </sitemap>
 <sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-llmd-messages-api.xml</loc>
+</sitemap>
+<sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-llmd-pd-rolling-upgrades.xml</loc>
+</sitemap>
+<sitemap>
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-llmd-priority-flow-control.xml</loc>
+</sitemap>
+<sitemap>
+<loc>https://eformat.github.io/ralf-graph-pages/sitemap-llmd-tool-calling-passthrough.xml</loc>
 </sitemap>
 <sitemap>
 <loc>https://eformat.github.io/ralf-graph-pages/sitemap-llminferenceservice-config.xml</loc>
