@@ -107,6 +107,14 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">ATIF Agent Trajectory Evaluation (Harbor format)</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../atif-agent-trajectory-eval/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">Auto ML Experiment Notebook</span>
       <ul class="versions">
         <li class="version">
@@ -747,6 +755,32 @@
 <p><a href="module-03-advanced.html" class="xref page">Advanced Usage</a> — API-driven runs, thresholds and primary scorers, suites versus individual benchmarks, and honest score interpretation</p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_2569"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_2569"></a>Release note (drafted for RHAISTRAT-2569)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Feature</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> The LightEval evaluation provider in EvalHub, the Red Hat OpenShift
+AI evaluation stack, is now generally available. LightEval, Hugging Face&#8217;s
+lightweight LLM evaluation framework, brings 28 curated benchmarks — from
+quick single-task checks such as <code>hellaswag</code> to multi-task suites — that you
+run against an OpenAI-compatible model endpoint from the AI Evaluations UI
+or the EvalHub REST API, with pass thresholds, primary scorers, and custom
+benchmark parameters. Reason: the LightEval provider was previously a
+Technology Preview feature, subject to change and without Red Hat production
+support. Result: LightEval evaluation runs are supported for production use
+in Red Hat OpenShift AI 3.6, and you can verify the provider&#8217;s maturity from
+the dashboard banner and the release documentation.</p>
 </div>
 </div>
 </div>

@@ -107,6 +107,14 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">ATIF Agent Trajectory Evaluation (Harbor format)</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../atif-agent-trajectory-eval/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">Auto ML Experiment Notebook</span>
       <ul class="versions">
         <li class="version">
@@ -800,6 +808,52 @@ as the dependable surface for curated collections, and use the UI walkthrough
 (<a href="module-03-advanced.html" class="xref page">Module 03</a>) to teach the transferable lesson:
 when a Technology Preview UI and a GA API disagree, capture the failing
 request, read the error body, and fall back to the API contract.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_release_note_drafted_for_rhaistrat_2356"><a class="anchor" href="#_release_note_drafted_for_rhaistrat_2356"></a>Release note (drafted for RHAISTRAT-2356)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release-feed ingest for this feature records the gap <strong>GA without Release
+Note Type</strong> — the tracker item shipped GA with no release-note type or text.
+The following wording is the drafted release note for the feature.</p>
+</div>
+<div class="paragraph">
+<p><strong>Type:</strong> Feature</p>
+</div>
+<div class="paragraph">
+<p><strong>Text:</strong> The AI Evaluations experience in Red Hat OpenShift AI now opens on a
+curated evaluation gallery: a landing page of benchmark collections curated
+by Red Hat and served by the EvalHub operator. Red Hat OpenShift AI 3.6
+ships three curated collections — Open LLM Leaderboard v2 (6 benchmarks),
+Safety and Fairness (6 benchmarks), and Toxicity and Ethical Principles
+(3 benchmarks) — each with a default pass threshold, so you can start
+evaluating a model against a curated set instead of assembling benchmarks
+yourself. Reason: the evaluation stack previously required you to know the
+benchmark landscape and pick benchmarks by hand. Result: you browse the
+curated collections through the collections API or the AI Evaluations UI,
+run a collection against your model endpoint as-is, and customize it or
+author your own collection with a ConfigMap when the curated sets do not
+fit.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>The GA in this item refers to the evaluation back end: the EvalHub operator
+and the curated collections API. The gallery landing page ships inside the
+AI Evaluations UI, which carries a Technology Preview badge in these bits —
+see the maturity split in the workshop overview and the UI/API skew lesson in
+<a href="module-03-advanced.html" class="xref page">Module 3</a>.</p>
 </div>
 </td>
 </tr>

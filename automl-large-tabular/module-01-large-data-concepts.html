@@ -105,6 +105,14 @@
       </ul>
     </li>
     <li class="component">
+      <span class="title">ATIF Agent Trajectory Evaluation (Harbor format)</span>
+      <ul class="versions">
+        <li class="version">
+          <a href="../atif-agent-trajectory-eval/index.html">default</a>
+        </li>
+      </ul>
+    </li>
+    <li class="component">
       <span class="title">Auto ML Experiment Notebook</span>
       <ul class="versions">
         <li class="version">
@@ -833,8 +841,9 @@ that training can take more than twice as long. For 1 GB+ tabular data,
 <h2 id="_exercise_1_generate_and_measure_a_1gb_training_csv"><a class="anchor" href="#_exercise_1_generate_and_measure_a_1gb_training_csv"></a>Exercise 1: Generate and measure a 1GB+ training CSV</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Generate a synthetic 1 GB+ tabular dataset (2 million rows, 12 columns,
-binary label) so every learner trains on the same scale:</p>
+<p>Generate a synthetic 1 GB+ tabular dataset (17 million rows, 12 columns,
+binary label) so every learner trains on the same scale — the generator
+takes a minute or two and writes about 1.1 GB:</p>
 </div>
 <div class="listingblock execute">
 <div class="content">
@@ -846,7 +855,7 @@ cols = ["age","tenure","monthly_charges","total_charges","contract",
         "support_tickets","satisfaction","churn"]
 with open("large-tabular-demo.csv","w",newline="") as f:
     w = csv.writer(f); w.writerow(cols)
-    for i in range(2_000_000):
+    for i in range(17_000_000):
         contract = random.choice(["month-to-month","one-year","two-year"])
         churn = 1 if (contract=="month-to-month" and random.random()<0.4) else (0 if random.random()<0.85 else 1)
         w.writerow([random.randint(18,90), random.randint(0,72),
@@ -870,9 +879,10 @@ awk -F, 'NR==2{print NF" columns"}' large-tabular-demo.csv</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The file is at least 1 GB (<code>du -h</code> shows <code>1.0G</code> or more), <code>wc -l</code> reports
-2,000,001 lines (header + 2M rows), the header prints, and the data row has
-12 columns — the same count as the header row.</p>
+<p>The file is at least 1 GB (<code>du -h</code> reports <code>1.1G</code> — 1,093,161,698 bytes when
+measured with this exact generator), <code>wc -l</code> reports 17,000,001 lines
+(header + 17M rows), the header prints, and the data row has 12 columns —
+the same count as the header row.</p>
 </div>
 </div>
 </div>
